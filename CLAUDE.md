@@ -1,0 +1,76 @@
+# DraftSight Page Builder
+
+A browser app for making DraftSight drawings simple: pages, a shared title block with
+auto-numbering (`{PAGE} OF {PAGECOUNT}`), a parts library of schematic symbols, and a
+plain-text DXF export that DraftSight opens directly. Goal: simple enough that a kid could use it.
+Live at https://elovejoy-nyle.github.io/DS/ (GitHub Pages, served from `docs/`).
+
+## Layout
+
+- `docs/` - **the app.** Everything served lives here.
+  - `core.js` - pure geometry, project validation, title block variables, SVG/DXF/LISP
+    exporters. No DOM access except optional text measuring; also loadable from Node
+    (`module.exports`).
+  - `app.js` - UI: SVG canvas rendering, tools, selection, undo, side panel.
+  - `cad-import.js` - DXF/DWG import adapter. `build.py` copies it inline into
+    `index.html` (`<script id="cad-import-adapter">`). Edit `cad-import.js`, not the inline copy.
+  - `import-ui.js` - import dialog. DWG decoding loads `libredwg-web` from jsdelivr at runtime.
+  - `parts-library.json` - master symbol library. **Edit this file.**
+  - `parts-library.js` - generated from the JSON. Never edit by hand.
+  - `PageBuilder.html` - generated single-file portable build. Never edit by hand.
+  - `index.html` + `styles.css` - shell. (`style.css` is unused.)
+  - `Page_Builder_v0.3.html` - old snapshot; leave alone.
+  - `tests/` - Node core tests, Playwright browser tests, ezdxf DXF checks; `TEST-REPORT.md` summarizes.
+- `Dev/` - experiments (DWG importer beta, sample DWG parts). Not served.
+- `AutoLISP/`, `inkscape/`, `DCS/` - earlier side projects (LISP scripts, an Inkscape extension).
+
+## Build
+
+After changing `parts-library.json`, `cad-import.js`, or any script, rebuild from `docs/`:
+
+```
+python build.py
+```
+
+(`rebuild.bat` does the same on Windows.) Commit the regenerated `parts-library.js`,
+`index.html`, and `PageBuilder.html` together with the source change.
+
+## Rules that bite
+
+- **Bump the `?v=` on the four `<script>` tags in `docs/index.html` whenever a script changes.**
+  GitHub Pages caches for ~10 minutes; without the bump, browsers mix a new `app.js` with an
+  old `core.js` and the app fails to start. `build.py` accepts tags with or without `?v=`.
+- **Keep the DXF exporter dependency-free.** DraftSight opens DXF natively; DWG export is not
+  needed. Adding CAD libraries is what broke an earlier version. Treat DWG *import* as
+  experimental and optional (it needs internet access to jsdelivr).
+- **Rendering performance:** `renderCanvas()` rebuilds the whole SVG. Never call
+  `getBoundingClientRect()` or other layout-reading APIs per entity inside the render loop;
+  `pixelSize()` uses a width cached once per redraw (`measureStage()`). Reading layout per
+  object made a 5,000-object redraw take 2.6 s instead of ~90 ms.
+- **Coordinates:** millimetres, CAD Y-up, origin at each page's bottom-left. SVG draws with
+  `y = -y`. Pages sit side by side in Model space, separated by `project.gap`.
+- **Title block:** template entities are in the title block's local coordinates (lower-left
+  origin). Text containing `{VARIABLES}` is auto-fitted to its cell by `fitTemplateText()` in
+  `core.js`, which finds cell edges from the template's vertical lines. Apply it anywhere
+  title block text is drawn or exported, so screen and DXF match.
+- Name collisions: `app.js` is one large closure; grep before adding a function name
+  (e.g. `measureCanvas` is already the text-measuring canvas).
+- `app.js` keeps a browser backup in `localStorage` under `draftsight-page-builder-v6`.
+
+## Testing
+
+Node, Playwright and ezdxf are not installed on the owner's Windows machine, so the scripts in
+`docs/tests/` won't run as-is. For a quick check, serve `docs/` and use a browser:
+
+```
+python -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+Load the sample, try the change, and check the console for errors. `window.PageBuilderCore`
+(core API) and `window.PageBuilder.getProject()` are available for inspection in the console.
+
+## Git
+
+Git is not on PATH; GitHub Desktop's copy is at
+`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. The owner commits and
+pushes from GitHub Desktop. Work on a branch; `main` is what GitHub Pages serves.
