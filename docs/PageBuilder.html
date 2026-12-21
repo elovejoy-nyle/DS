@@ -53,6 +53,11 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
 #inspector.collapsed{padding:6px 10px}#inspector.collapsed .section-heading{margin-bottom:0}
 #inspector details.resize-panel{padding:10px 0 0}#inspector details.resize-panel summary{font-size:12px}
 #inspector .icon-btn{font-size:14px;padding:0}#inspector #inspectorToggle{font-size:18px}
+/* Pages section collapse: toggle, title, current page (collapsed only), + Add page */
+#pagesSection .section-heading{justify-content:flex-start}#pagesSection .section-heading h2{margin:0;white-space:nowrap}
+#pagesSection #addPageBtn{margin-left:auto;flex:none}#pagesToggle{font-size:18px}
+.pages-current{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--blue-dark)}
+#pagesSection.collapsed .pages-current{display:block}#pagesSection.collapsed{padding:10px 0}#pagesSection.collapsed .section-heading{margin-bottom:0}
 
 </style>
 </head>
@@ -113,13 +118,20 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
     <div class="three"><label>Width (mm)<input id="width" type="number" min="50" max="5000" step="0.1"></label><label>Height (mm)<input id="height" type="number" min="50" max="5000" step="0.1"></label><label>Margin (mm)<input id="margin" type="number" min="0" step="0.1"></label></div>
    </div>
   </details>
-  <section class="side-section">
-   <div class="section-heading"><h2>Pages <span id="pageCount" class="pill">1</span></h2><button id="addPageBtn" class="primary small">+ Add page</button></div>
+  <section id="pagesSection" class="side-section">
+   <div class="section-heading">
+    <button id="pagesToggle" class="icon-btn" aria-expanded="true" aria-controls="pagesBody" title="Hide pages list">&#9662;</button>
+    <h2>Pages <span id="pageCount" class="pill">1</span></h2>
+    <span id="pagesCurrent" class="pages-current"></span>
+    <button id="addPageBtn" class="primary small">+ Add page</button>
+   </div>
+   <div id="pagesBody">
    <div id="pageList" class="page-list"></div>
    <div class="page-actions"><button id="pageLeftBtn" title="Move selected page earlier">Move left</button><button id="pageRightBtn" title="Move selected page later">Move right</button><button id="duplicatePageBtn">Duplicate</button><button id="deletePageBtn" class="danger">Delete</button></div>
    <label>Page title<input id="pageTitle" type="text" maxlength="100"></label>
    <div class="two"><label>Drawing number<input id="drawingNumber" type="text" maxlength="80"></label><label>Revision<input id="revision" type="text" maxlength="20"></label></div>
    <p class="hint">The title and Sheet X of N appear in the same model geometry that the sheet displays.</p>
+   </div>
   </section>
 
   <details id="sourceLayersPanel" hidden><summary>Imported source layers <span id="sourceLayerCount" class="pill">0</span></summary><div class="details-body">
@@ -1702,6 +1714,7 @@ function defaults() {
   $('importReportBtn').hidden=!project.importInfo;renderSourceLayers();
   if(!pending)$('coordinates').textContent=$('coordinates').textContent.replace(' - click to finish','');
   $('pageCount').textContent=project.pages.length;
+  {const i=pageIndex(),p=project.pages[i];$('pagesCurrent').textContent=p?(i+1)+' · '+(p.title||'UNTITLED'):'';}
   const host=$('pageList'),scroll=host.scrollTop;host.replaceChildren();
   project.pages.forEach((p,i)=>{
    const row=document.createElement('button');row.className='page-row'+(p.id===selectedPageId?' active':'');row.dataset.pageId=p.id;
@@ -1857,18 +1870,25 @@ function defaults() {
    });
  }
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
- // Selected-object panel: collapse keeps the selection but hides the details, and stays
- // collapsed for later selections (remembered between visits). Close deselects.
- const INSPECTOR_KEY='page-builder-inspector-collapsed';
- function setInspectorCollapsed(collapsed){
-  $('inspectorBody').hidden=collapsed;$('inspector').classList.toggle('collapsed',collapsed);
-  const b=$('inspectorToggle');b.setAttribute('aria-expanded',String(!collapsed));
-  b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?'Show details':'Hide details (selection stays)';
-  try{localStorage.setItem(INSPECTOR_KEY,collapsed?'1':'0');}catch(_){}
+ // Collapsible sidebar sections: a toggle button hides the section body, the section gets a
+ // .collapsed class, and the state is remembered between visits under storageKey.
+ function collapsible(sectionId,toggleId,bodyId,storageKey,hideTitle,showTitle){
+  const set=collapsed=>{
+   $(bodyId).hidden=collapsed;$(sectionId).classList.toggle('collapsed',collapsed);
+   const b=$(toggleId);b.setAttribute('aria-expanded',String(!collapsed));
+   b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?showTitle:hideTitle;
+   try{localStorage.setItem(storageKey,collapsed?'1':'0');}catch(_){}
+  };
+  $(toggleId).onclick=()=>set(!$(bodyId).hidden);
+  let start=false;try{start=localStorage.getItem(storageKey)==='1';}catch(_){}
+  set(start);
  }
- $('inspectorToggle').onclick=()=>setInspectorCollapsed(!$('inspectorBody').hidden);
+ // Selected-object panel: collapse keeps the selection and stays collapsed for later
+ // selections. Close deselects.
+ collapsible('inspector','inspectorToggle','inspectorBody','page-builder-inspector-collapsed','Hide details (selection stays)','Show details');
  $('inspectorClose').onclick=()=>{selection=null;render();};
- try{setInspectorCollapsed(localStorage.getItem(INSPECTOR_KEY)==='1');}catch(_){setInspectorCollapsed(false);}
+ // Pages: collapsed shows the current page and keeps + Add page.
+ collapsible('pagesSection','pagesToggle','pagesBody','page-builder-pages-collapsed','Hide pages list','Show pages list');
  $('selectedText').oninput=()=>{const value=$('selectedText').value;change(()=>{const e=selectedEntity();if(e)e.text=C.text(value);});};
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;

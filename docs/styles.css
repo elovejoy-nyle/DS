@@ -42,3 +42,8 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
 #inspector.collapsed{padding:6px 10px}#inspector.collapsed .section-heading{margin-bottom:0}
 #inspector details.resize-panel{padding:10px 0 0}#inspector details.resize-panel summary{font-size:12px}
 #inspector .icon-btn{font-size:14px;padding:0}#inspector #inspectorToggle{font-size:18px}
+/* Pages section collapse: toggle, title, current page (collapsed only), + Add page */
+#pagesSection .section-heading{justify-content:flex-start}#pagesSection .section-heading h2{margin:0;white-space:nowrap}
+#pagesSection #addPageBtn{margin-left:auto;flex:none}#pagesToggle{font-size:18px}
+.pages-current{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--blue-dark)}
+#pagesSection.collapsed .pages-current{display:block}#pagesSection.collapsed{padding:10px 0}#pagesSection.collapsed .section-heading{margin-bottom:0}

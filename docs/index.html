@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=0.6.4">
+<link rel="stylesheet" href="styles.css?v=0.6.5">
 </head>
 <body>
 <header class="app-header">
@@ -67,13 +67,20 @@
     <div class="three"><label>Width (mm)<input id="width" type="number" min="50" max="5000" step="0.1"></label><label>Height (mm)<input id="height" type="number" min="50" max="5000" step="0.1"></label><label>Margin (mm)<input id="margin" type="number" min="0" step="0.1"></label></div>
    </div>
   </details>
-  <section class="side-section">
-   <div class="section-heading"><h2>Pages <span id="pageCount" class="pill">1</span></h2><button id="addPageBtn" class="primary small">+ Add page</button></div>
+  <section id="pagesSection" class="side-section">
+   <div class="section-heading">
+    <button id="pagesToggle" class="icon-btn" aria-expanded="true" aria-controls="pagesBody" title="Hide pages list">&#9662;</button>
+    <h2>Pages <span id="pageCount" class="pill">1</span></h2>
+    <span id="pagesCurrent" class="pages-current"></span>
+    <button id="addPageBtn" class="primary small">+ Add page</button>
+   </div>
+   <div id="pagesBody">
    <div id="pageList" class="page-list"></div>
    <div class="page-actions"><button id="pageLeftBtn" title="Move selected page earlier">Move left</button><button id="pageRightBtn" title="Move selected page later">Move right</button><button id="duplicatePageBtn">Duplicate</button><button id="deletePageBtn" class="danger">Delete</button></div>
    <label>Page title<input id="pageTitle" type="text" maxlength="100"></label>
    <div class="two"><label>Drawing number<input id="drawingNumber" type="text" maxlength="80"></label><label>Revision<input id="revision" type="text" maxlength="20"></label></div>
    <p class="hint">The title and Sheet X of N appear in the same model geometry that the sheet displays.</p>
+   </div>
   </section>
 
   <details id="sourceLayersPanel" hidden><summary>Imported source layers <span id="sourceLayerCount" class="pill">0</span></summary><div class="details-body">
@@ -628,9 +635,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.6.4"></script>
-<script src="core.js?v=0.6.4"></script>
-<script src="app.js?v=0.6.4"></script>
-<script src="import-ui.js?v=0.6.4"></script>
+<script src="parts-library.js?v=0.6.5"></script>
+<script src="core.js?v=0.6.5"></script>
+<script src="app.js?v=0.6.5"></script>
+<script src="import-ui.js?v=0.6.5"></script>
 </body>
 </html>

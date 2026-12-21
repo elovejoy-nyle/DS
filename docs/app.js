@@ -298,6 +298,7 @@
   $('importReportBtn').hidden=!project.importInfo;renderSourceLayers();
   if(!pending)$('coordinates').textContent=$('coordinates').textContent.replace(' - click to finish','');
   $('pageCount').textContent=project.pages.length;
+  {const i=pageIndex(),p=project.pages[i];$('pagesCurrent').textContent=p?(i+1)+' · '+(p.title||'UNTITLED'):'';}
   const host=$('pageList'),scroll=host.scrollTop;host.replaceChildren();
   project.pages.forEach((p,i)=>{
    const row=document.createElement('button');row.className='page-row'+(p.id===selectedPageId?' active':'');row.dataset.pageId=p.id;
@@ -453,18 +454,25 @@
    });
  }
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
- // Selected-object panel: collapse keeps the selection but hides the details, and stays
- // collapsed for later selections (remembered between visits). Close deselects.
- const INSPECTOR_KEY='page-builder-inspector-collapsed';
- function setInspectorCollapsed(collapsed){
-  $('inspectorBody').hidden=collapsed;$('inspector').classList.toggle('collapsed',collapsed);
-  const b=$('inspectorToggle');b.setAttribute('aria-expanded',String(!collapsed));
-  b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?'Show details':'Hide details (selection stays)';
-  try{localStorage.setItem(INSPECTOR_KEY,collapsed?'1':'0');}catch(_){}
+ // Collapsible sidebar sections: a toggle button hides the section body, the section gets a
+ // .collapsed class, and the state is remembered between visits under storageKey.
+ function collapsible(sectionId,toggleId,bodyId,storageKey,hideTitle,showTitle){
+  const set=collapsed=>{
+   $(bodyId).hidden=collapsed;$(sectionId).classList.toggle('collapsed',collapsed);
+   const b=$(toggleId);b.setAttribute('aria-expanded',String(!collapsed));
+   b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?showTitle:hideTitle;
+   try{localStorage.setItem(storageKey,collapsed?'1':'0');}catch(_){}
+  };
+  $(toggleId).onclick=()=>set(!$(bodyId).hidden);
+  let start=false;try{start=localStorage.getItem(storageKey)==='1';}catch(_){}
+  set(start);
  }
- $('inspectorToggle').onclick=()=>setInspectorCollapsed(!$('inspectorBody').hidden);
+ // Selected-object panel: collapse keeps the selection and stays collapsed for later
+ // selections. Close deselects.
+ collapsible('inspector','inspectorToggle','inspectorBody','page-builder-inspector-collapsed','Hide details (selection stays)','Show details');
  $('inspectorClose').onclick=()=>{selection=null;render();};
- try{setInspectorCollapsed(localStorage.getItem(INSPECTOR_KEY)==='1');}catch(_){setInspectorCollapsed(false);}
+ // Pages: collapsed shows the current page and keeps + Add page.
+ collapsible('pagesSection','pagesToggle','pagesBody','page-builder-pages-collapsed','Hide pages list','Show pages list');
  $('selectedText').oninput=()=>{const value=$('selectedText').value;change(()=>{const e=selectedEntity();if(e)e.text=C.text(value);});};
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;
