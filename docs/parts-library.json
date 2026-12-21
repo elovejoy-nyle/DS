@@ -767,6 +767,98 @@
         }
       ],
       "builtin": true
+    },
+    {
+      "id": "part-wr0n24",
+      "name": "2_pin euro conn",
+      "prefix": "P",
+      "abbreviation": "",
+      "description": "2 pin Euro Connector",
+      "geometry": [
+        {
+          "id": "e_so7vdqr0mxxsmvnw",
+          "type": "arc",
+          "x": -11.120819,
+          "y": -1.958912,
+          "r": 6.338371,
+          "start": 1.07489,
+          "end": 174.762203
+        },
+        {
+          "id": "e_6gqj1byamxxsmvnw",
+          "type": "arc",
+          "x": 1.52834,
+          "y": -2.418636,
+          "r": 6.338371,
+          "start": 8.169591,
+          "end": 174.762203
+        },
+        {
+          "id": "e_gl0bpneqmxxsmvnw",
+          "type": "path",
+          "points": [
+            {
+              "x": -17.432723,
+              "y": -1.415812
+            },
+            {
+              "x": -17.432723,
+              "y": -13.496846
+            },
+            {
+              "x": 7.791863,
+              "y": -13.496846
+            },
+            {
+              "x": 7.791863,
+              "y": -1.358792
+            },
+            {
+              "x": 7.71428,
+              "y": -1.358792
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "e_ybxhna0amxxsmvnw",
+          "type": "path",
+          "points": [
+            {
+              "x": 4.382471,
+              "y": -1.380285
+            },
+            {
+              "x": 4.376537,
+              "y": -1.380285
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "e_87akjyijmxxsmvnw",
+          "type": "circle",
+          "x": -10.86454,
+          "y": -5.526642,
+          "r": 2.229831
+        },
+        {
+          "id": "e_ikvwbvq5mxxsmvnw",
+          "type": "circle",
+          "x": 1.622514,
+          "y": -5.526642,
+          "r": 2.229831
+        },
+        {
+          "id": "e_ou4nw5vhmxxsmvnw",
+          "type": "rect",
+          "x1": -18,
+          "y1": 5.176548,
+          "x2": 8.312008,
+          "y2": -14
+        }
+      ],
+      "builtin": true
     }
   ]
 }
