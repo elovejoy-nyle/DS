@@ -37,9 +37,12 @@ python build.py
 
 ## Rules that bite
 
-- **Bump the `?v=` on the four `<script>` tags in `docs/index.html` whenever a script changes.**
-  GitHub Pages caches for ~10 minutes; without the bump, browsers mix a new `app.js` with an
-  old `core.js` and the app fails to start. `build.py` accepts tags with or without `?v=`.
+- **Bump the `?v=` on the four `<script>` tags and the `styles.css` link in `docs/index.html`
+  whenever those files change.** GitHub Pages caches for ~10 minutes; without the bump, browsers
+  mix a new `app.js` with an old `core.js` and the app fails to start. `build.py` accepts tags
+  with or without `?v=`.
+- **CSS specificity:** `#inspector button{...}` overrides plain class or id selectors for
+  buttons inside the selected-object panel; prefix with `#inspector` to win.
 - **Keep the DXF exporter dependency-free.** DraftSight opens DXF natively; DWG export is not
   needed. Adding CAD libraries is what broke an earlier version. Treat DWG *import* as
   experimental and optional (it needs internet access to jsdelivr).

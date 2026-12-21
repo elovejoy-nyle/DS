@@ -18,7 +18,11 @@ source=source[:a]+'<script id="cad-import-adapter">\n'+(p/'cad-import.js').read_
 (p/'index.html').write_text(source,encoding='utf-8')
 
 # Build the portable, single-file HTML from the synchronized source index.
-s=source.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+(p/'styles.css').read_text(encoding='utf-8')+'\n</style>')
+css_tag=re.compile(r'<link rel="stylesheet" href="styles\.css(\?v=[^"]*)?">')
+if not css_tag.search(source):
+    raise SystemExit('index.html has no styles.css <link> to inline')
+css=(p/'styles.css').read_text(encoding='utf-8')
+s=css_tag.sub(lambda _:'<style>\n'+css+'\n</style>',source,count=1)
 for f in ['parts-library.js','core.js','app.js','import-ui.js']:
     # index.html tags may carry a cache-busting ?v=... suffix; match with or without it.
     tag=re.compile(r'<script src="'+re.escape(f)+r'(\?v=[^"]*)?"></script>')

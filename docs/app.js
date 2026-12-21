@@ -450,6 +450,18 @@
    });
  }
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
+ // Selected-object panel: collapse keeps the selection but hides the details, and stays
+ // collapsed for later selections (remembered between visits). Close deselects.
+ const INSPECTOR_KEY='page-builder-inspector-collapsed';
+ function setInspectorCollapsed(collapsed){
+  $('inspectorBody').hidden=collapsed;$('inspector').classList.toggle('collapsed',collapsed);
+  const b=$('inspectorToggle');b.setAttribute('aria-expanded',String(!collapsed));
+  b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?'Show details':'Hide details (selection stays)';
+  try{localStorage.setItem(INSPECTOR_KEY,collapsed?'1':'0');}catch(_){}
+ }
+ $('inspectorToggle').onclick=()=>setInspectorCollapsed(!$('inspectorBody').hidden);
+ $('inspectorClose').onclick=()=>{selection=null;render();};
+ try{setInspectorCollapsed(localStorage.getItem(INSPECTOR_KEY)==='1');}catch(_){setInspectorCollapsed(false);}
  $('selectedText').oninput=()=>{const value=$('selectedText').value;change(()=>{const e=selectedEntity();if(e)e.text=C.text(value);});};
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;

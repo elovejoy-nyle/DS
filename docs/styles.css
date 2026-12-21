@@ -27,3 +27,9 @@ dialog{width:min(450px,95vw);border:1px solid #adbdcf;border-radius:10px;padding
 .source-layer-row .state{font-size:10px;color:#7a8998}
 .source-layer-row.hidden-source{opacity:.72}
 #rotateSelectionBtn.active{background:#e5f1ff;border-color:#91bae9;color:#0c54a2}
+/* Selected-object panel header: collapse toggle, name, delete, close */
+#inspector .section-heading{justify-content:flex-start}#inspector .section-heading h2{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{flex:none;width:26px;height:26px;padding:0;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+#inspector.collapsed{padding:6px 10px}#inspector.collapsed .section-heading{margin-bottom:0}
+#inspector details.resize-panel{padding:10px 0 0}#inspector details.resize-panel summary{font-size:12px}
+#inspector .icon-btn{font-size:14px;padding:0}#inspector #inspectorToggle{font-size:18px}

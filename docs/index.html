@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DraftSight Page Builder</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=0.6.3">
 </head>
 <body>
 <header class="app-header">
@@ -22,7 +22,13 @@
 <main>
  <aside id="sidebar">
   <section id="inspector" class="side-section" hidden>
-    <div class="section-heading"><h2 id="selectionName">Selected object</h2><button id="deleteEntityBtn" class="small danger">Delete object</button></div>
+    <div class="section-heading">
+     <button id="inspectorToggle" class="icon-btn" aria-expanded="true" aria-controls="inspectorBody" title="Hide details (selection stays)">&#9662;</button>
+     <h2 id="selectionName">Selected object</h2>
+     <button id="deleteEntityBtn" class="small danger">Delete</button>
+     <button id="inspectorClose" class="icon-btn" title="Close (deselect) - Esc">&#10005;</button>
+    </div>
+    <div id="inspectorBody">
     <label id="groupNameLabel" hidden>Group name<input id="groupName" type="text" maxlength="250"></label>
     <div class="two"><label>Selection X (mm)<input id="selectionX" type="number" step="0.1"></label><label>Selection Y (mm)<input id="selectionY" type="number" step="0.1"></label></div>
     <p class="hint">X/Y position of the lower-left corner. Drag to move. Click an already-selected object again to switch between resize and rotate handles.</p>
@@ -33,15 +39,16 @@
       <label>Legend abbreviation<input id="selectedAbbrev" maxlength="40"></label><label>Legend translation<input id="selectedDescription" maxlength="250"></label>
       <p class="hint">Default symbols are generic geometry. Add drawing labels with the Text tool. Reference/value fields appear only for custom symbols that explicitly contain [[REF]] or [[VALUE]].</p>
     </div>
-    <button id="editLegendBtn" class="wide" hidden>Edit legend entries</button><div class="resize-panel">
-     <h2>Resize entire selection</h2>
+    <button id="editLegendBtn" class="wide" hidden>Edit legend entries</button><details class="resize-panel">
+     <summary>Resize by numbers</summary>
      <div class="two"><label>Width (mm)<input id="resizeWidth" type="number" step="0.1" min="0.01"></label><label>Height (mm)<input id="resizeHeight" type="number" step="0.1" min="0.01"></label></div>
      <label class="check"><input id="keepAspect" type="checkbox" checked>Keep proportions</label>
      <div class="two"><label>Scale (%)<input id="resizePercent" type="number" value="100" step="10" min="0.01" max="100000"></label><button id="applyScaleBtn">Apply scale</button></div>
      <p class="hint">Drag a blue corner to resize everything selected; use the blue MOVE grip to move it. Drag a single line end to edit it. Numeric resize anchors the lower-left corner. Circles, text, parts, and legends keep proportions. Wires do not follow moved parts.</p>
-    </div>
+    </details>
     <div class="two"><button id="rotateSelectionBtn">Rotate selection 90 deg</button><button id="explodeBtn">Explode to shapes</button></div>
     <div class="two"><button id="duplicateEntityBtn">Duplicate object</button><button id="deselectBtn">Deselect</button></div>
+    </div>
   </section>
   <details open><summary>Paper &amp; model spacing</summary>
    <div class="details-body">
@@ -616,10 +623,10 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
-<!-- Bump ?v= whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.6.2"></script>
-<script src="core.js?v=0.6.2"></script>
-<script src="app.js?v=0.6.2"></script>
-<script src="import-ui.js?v=0.6.2"></script>
+<!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
+<script src="parts-library.js?v=0.6.3"></script>
+<script src="core.js?v=0.6.3"></script>
+<script src="app.js?v=0.6.3"></script>
+<script src="import-ui.js?v=0.6.3"></script>
 </body>
 </html>

@@ -34,6 +34,12 @@ dialog{width:min(450px,95vw);border:1px solid #adbdcf;border-radius:10px;padding
 .source-layer-row .state{font-size:10px;color:#7a8998}
 .source-layer-row.hidden-source{opacity:.72}
 #rotateSelectionBtn.active{background:#e5f1ff;border-color:#91bae9;color:#0c54a2}
+/* Selected-object panel header: collapse toggle, name, delete, close */
+#inspector .section-heading{justify-content:flex-start}#inspector .section-heading h2{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{flex:none;width:26px;height:26px;padding:0;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+#inspector.collapsed{padding:6px 10px}#inspector.collapsed .section-heading{margin-bottom:0}
+#inspector details.resize-panel{padding:10px 0 0}#inspector details.resize-panel summary{font-size:12px}
+#inspector .icon-btn{font-size:14px;padding:0}#inspector #inspectorToggle{font-size:18px}
 
 </style>
 </head>
@@ -53,7 +59,13 @@ dialog{width:min(450px,95vw);border:1px solid #adbdcf;border-radius:10px;padding
 <main>
  <aside id="sidebar">
   <section id="inspector" class="side-section" hidden>
-    <div class="section-heading"><h2 id="selectionName">Selected object</h2><button id="deleteEntityBtn" class="small danger">Delete object</button></div>
+    <div class="section-heading">
+     <button id="inspectorToggle" class="icon-btn" aria-expanded="true" aria-controls="inspectorBody" title="Hide details (selection stays)">&#9662;</button>
+     <h2 id="selectionName">Selected object</h2>
+     <button id="deleteEntityBtn" class="small danger">Delete</button>
+     <button id="inspectorClose" class="icon-btn" title="Close (deselect) - Esc">&#10005;</button>
+    </div>
+    <div id="inspectorBody">
     <label id="groupNameLabel" hidden>Group name<input id="groupName" type="text" maxlength="250"></label>
     <div class="two"><label>Selection X (mm)<input id="selectionX" type="number" step="0.1"></label><label>Selection Y (mm)<input id="selectionY" type="number" step="0.1"></label></div>
     <p class="hint">X/Y position of the lower-left corner. Drag to move. Click an already-selected object again to switch between resize and rotate handles.</p>
@@ -64,15 +76,16 @@ dialog{width:min(450px,95vw);border:1px solid #adbdcf;border-radius:10px;padding
       <label>Legend abbreviation<input id="selectedAbbrev" maxlength="40"></label><label>Legend translation<input id="selectedDescription" maxlength="250"></label>
       <p class="hint">Default symbols are generic geometry. Add drawing labels with the Text tool. Reference/value fields appear only for custom symbols that explicitly contain [[REF]] or [[VALUE]].</p>
     </div>
-    <button id="editLegendBtn" class="wide" hidden>Edit legend entries</button><div class="resize-panel">
-     <h2>Resize entire selection</h2>
+    <button id="editLegendBtn" class="wide" hidden>Edit legend entries</button><details class="resize-panel">
+     <summary>Resize by numbers</summary>
      <div class="two"><label>Width (mm)<input id="resizeWidth" type="number" step="0.1" min="0.01"></label><label>Height (mm)<input id="resizeHeight" type="number" step="0.1" min="0.01"></label></div>
      <label class="check"><input id="keepAspect" type="checkbox" checked>Keep proportions</label>
      <div class="two"><label>Scale (%)<input id="resizePercent" type="number" value="100" step="10" min="0.01" max="100000"></label><button id="applyScaleBtn">Apply scale</button></div>
      <p class="hint">Drag a blue corner to resize everything selected; use the blue MOVE grip to move it. Drag a single line end to edit it. Numeric resize anchors the lower-left corner. Circles, text, parts, and legends keep proportions. Wires do not follow moved parts.</p>
-    </div>
+    </details>
     <div class="two"><button id="rotateSelectionBtn">Rotate selection 90 deg</button><button id="explodeBtn">Explode to shapes</button></div>
     <div class="two"><button id="duplicateEntityBtn">Duplicate object</button><button id="deselectBtn">Deselect</button></div>
+    </div>
   </section>
   <details open><summary>Paper &amp; model spacing</summary>
    <div class="details-body">
@@ -647,7 +660,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
-<!-- Bump ?v= whenever these files change, so browsers never mix old and new copies. -->
+<!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
 <script>
 /* GENERATED from parts-library.json by build.py. Edit the JSON, not this file. */
 window.PageBuilderDefaultLibrary={"format":"PageBuilderPartsLibrary","version":1,"name":"Page Builder Default Parts","description":"Master default symbol library for Page Builder v0.5. Generic symbols intentionally contain no instance labels such as K1, J1, or M1.","parts":[{"id":"std-no","name":"Normally open contact","prefix":"K","abbreviation":"NO","description":"Normally open contact","geometry":[{"id":"std-no-g1","type":"line","x1":0,"y1":6,"x2":8,"y2":6},{"id":"std-no-g2","type":"line","x1":8,"y1":2,"x2":8,"y2":10},{"id":"std-no-g3","type":"line","x1":14,"y1":2,"x2":14,"y2":10},{"id":"std-no-g4","type":"line","x1":14,"y1":6,"x2":24,"y2":6}],"builtin":true},{"id":"std-nc","name":"Normally closed contact","prefix":"K","abbreviation":"NC","description":"Normally closed contact","geometry":[{"id":"std-nc-g1","type":"line","x1":0,"y1":6,"x2":8,"y2":6},{"id":"std-nc-g2","type":"line","x1":8,"y1":2,"x2":8,"y2":10},{"id":"std-nc-g3","type":"line","x1":14,"y1":2,"x2":14,"y2":10},{"id":"std-nc-g4","type":"line","x1":14,"y1":6,"x2":24,"y2":6},{"id":"std-nc-g5","type":"line","x1":5,"y1":0,"x2":17,"y2":12}],"builtin":true},{"id":"std-3no","name":"Contactor - three NO power poles","prefix":"K","abbreviation":"K","description":"Three-pole normally open contactor (power contacts)","geometry":[{"id":"std-3no-g1","type":"line","x1":5,"y1":2,"x2":5,"y2":10},{"id":"std-3no-g2","type":"circle","x":5,"y":10,"r":0.6},{"id":"std-3no-g3","type":"line","x1":5,"y1":10,"x2":9,"y2":20},{"id":"std-3no-g4","type":"line","x1":5,"y1":22,"x2":5,"y2":29},{"id":"std-3no-g5","type":"circle","x":5,"y":22,"r":0.6},{"id":"std-3no-g6","type":"line","x1":17,"y1":2,"x2":17,"y2":10},{"id":"std-3no-g7","type":"circle","x":17,"y":10,"r":0.6},{"id":"std-3no-g8","type":"line","x1":17,"y1":10,"x2":21,"y2":20},{"id":"std-3no-g9","type":"line","x1":17,"y1":22,"x2":17,"y2":29},{"id":"std-3no-g10","type":"circle","x":17,"y":22,"r":0.6},{"id":"std-3no-g11","type":"line","x1":29,"y1":2,"x2":29,"y2":10},{"id":"std-3no-g12","type":"circle","x":29,"y":10,"r":0.6},{"id":"std-3no-g13","type":"line","x1":29,"y1":10,"x2":33,"y2":20},{"id":"std-3no-g14","type":"line","x1":29,"y1":22,"x2":29,"y2":29},{"id":"std-3no-g15","type":"circle","x":29,"y":22,"r":0.6},{"id":"std-3no-g16","type":"line","x1":9,"y1":17,"x2":11,"y2":17},{"id":"std-3no-g17","type":"line","x1":13,"y1":17,"x2":15,"y2":17},{"id":"std-3no-g18","type":"line","x1":17,"y1":17,"x2":19,"y2":17},{"id":"std-3no-g19","type":"line","x1":21,"y1":17,"x2":23,"y2":17},{"id":"std-3no-g20","type":"line","x1":25,"y1":17,"x2":27,"y2":17},{"id":"std-3no-g21","type":"line","x1":29,"y1":17,"x2":31,"y2":17}],"builtin":true},{"id":"std-coil","name":"Relay / contactor coil","prefix":"K","abbreviation":"COIL","description":"Relay or contactor coil","geometry":[{"id":"std-coil-g1","type":"line","x1":0,"y1":6,"x2":6,"y2":6},{"id":"std-coil-g2","type":"rect","x1":6,"y1":1,"x2":18,"y2":11},{"id":"std-coil-g3","type":"line","x1":18,"y1":6,"x2":24,"y2":6},{"id":"std-coil-g4","type":"text","x":0,"y":10,"h":1.6,"text":"A1"},{"id":"std-coil-g5","type":"text","x":20,"y":10,"h":1.6,"text":"A2"}],"builtin":true},{"id":"std-ethernet","name":"Ethernet port","prefix":"J","abbreviation":"ETH","description":"Ethernet port face symbol (no pin numbers)","geometry":[{"id":"std-ethernet-g1","type":"rect","x1":0,"y1":0,"x2":33,"y2":22},{"id":"std-ethernet-g2","type":"line","x1":12,"y1":0,"x2":12,"y2":6},{"id":"std-ethernet-g3","type":"line","x1":12,"y1":6,"x2":21,"y2":6},{"id":"std-ethernet-g4","type":"line","x1":21,"y1":6,"x2":21,"y2":0},{"id":"std-ethernet-g5","type":"line","x1":6,"y1":14,"x2":6,"y2":20},{"id":"std-ethernet-g6","type":"line","x1":9,"y1":14,"x2":9,"y2":20},{"id":"std-ethernet-g7","type":"line","x1":12,"y1":14,"x2":12,"y2":20},{"id":"std-ethernet-g8","type":"line","x1":15,"y1":14,"x2":15,"y2":20},{"id":"std-ethernet-g9","type":"line","x1":18,"y1":14,"x2":18,"y2":20},{"id":"std-ethernet-g10","type":"line","x1":21,"y1":14,"x2":21,"y2":20},{"id":"std-ethernet-g11","type":"line","x1":24,"y1":14,"x2":24,"y2":20},{"id":"std-ethernet-g12","type":"line","x1":27,"y1":14,"x2":27,"y2":20}],"builtin":true},{"id":"std-ntc","name":"NTC thermistor","prefix":"TH","abbreviation":"NTC","description":"Negative temperature coefficient thermistor","geometry":[{"id":"std-ntc-g1","type":"line","x1":0,"y1":6,"x2":6,"y2":6},{"id":"std-ntc-g2","type":"rect","x1":6,"y1":3,"x2":18,"y2":9},{"id":"std-ntc-g3","type":"line","x1":18,"y1":6,"x2":24,"y2":6},{"id":"std-ntc-g4","type":"line","x1":4,"y1":0,"x2":20,"y2":12},{"id":"std-ntc-g5","type":"line","x1":20,"y1":12,"x2":23,"y2":12},{"id":"std-ntc-g6","type":"text","x":8,"y":12,"h":1.6,"text":"-t"}],"builtin":true},{"id":"std-resistor","name":"Resistor","prefix":"R","abbreviation":"R","description":"Resistor","geometry":[{"id":"std-resistor-g1","type":"line","x1":0,"y1":6,"x2":6,"y2":6},{"id":"std-resistor-g2","type":"rect","x1":6,"y1":3,"x2":18,"y2":9},{"id":"std-resistor-g3","type":"line","x1":18,"y1":6,"x2":24,"y2":6}],"builtin":true},{"id":"std-fuse","name":"Fuse","prefix":"F","abbreviation":"F","description":"Fuse","geometry":[{"id":"std-fuse-g1","type":"line","x1":0,"y1":6,"x2":24,"y2":6},{"id":"std-fuse-g2","type":"rect","x1":6,"y1":3,"x2":18,"y2":9}],"builtin":true},{"id":"std-terminal","name":"Terminal","prefix":"X","abbreviation":"TB","description":"Terminal","geometry":[{"id":"std-terminal-g1","type":"line","x1":0,"y1":5,"x2":8,"y2":5},{"id":"std-terminal-g2","type":"circle","x":10,"y":5,"r":2},{"id":"std-terminal-g3","type":"line","x1":12,"y1":5,"x2":20,"y2":5}],"builtin":true},{"id":"std-earth","name":"Protective earth","prefix":"PE","abbreviation":"PE","description":"Protective earth","geometry":[{"id":"std-earth-g1","type":"line","x1":10,"y1":7,"x2":10,"y2":18},{"id":"std-earth-g2","type":"line","x1":3,"y1":7,"x2":17,"y2":7},{"id":"std-earth-g3","type":"line","x1":5,"y1":4,"x2":15,"y2":4},{"id":"std-earth-g4","type":"line","x1":8,"y1":1,"x2":12,"y2":1}],"builtin":true},{"id":"std-motor","name":"Motor","prefix":"M","abbreviation":"M","description":"Motor","geometry":[{"id":"std-motor-g1","type":"circle","x":12,"y":12,"r":9},{"id":"std-motor-g2","type":"line","x1":0,"y1":12,"x2":3,"y2":12},{"id":"std-motor-g3","type":"line","x1":21,"y1":12,"x2":24,"y2":12},{"id":"std-motor-g4","type":"text","x":9,"y":9,"h":3,"text":"M"}],"builtin":true},{"id":"std-connector","name":"Connector - generic 4-pin","prefix":"J","abbreviation":"J","description":"Connector (generic, verify pinout)","geometry":[{"id":"std-connector-g1","type":"rect","x1":6,"y1":0,"x2":19,"y2":25},{"id":"std-connector-g2","type":"line","x1":0,"y1":20,"x2":8,"y2":20},{"id":"std-connector-g3","type":"circle","x":9,"y":20,"r":1},{"id":"std-connector-g4","type":"text","x":12,"y":19.3,"h":1.6,"text":"1"},{"id":"std-connector-g5","type":"line","x1":0,"y1":15,"x2":8,"y2":15},{"id":"std-connector-g6","type":"circle","x":9,"y":15,"r":1},{"id":"std-connector-g7","type":"text","x":12,"y":14.3,"h":1.6,"text":"2"},{"id":"std-connector-g8","type":"line","x1":0,"y1":10,"x2":8,"y2":10},{"id":"std-connector-g9","type":"circle","x":9,"y":10,"r":1},{"id":"std-connector-g10","type":"text","x":12,"y":9.3,"h":1.6,"text":"3"},{"id":"std-connector-g11","type":"line","x1":0,"y1":5,"x2":8,"y2":5},{"id":"std-connector-g12","type":"circle","x":9,"y":5,"r":1},{"id":"std-connector-g13","type":"text","x":12,"y":4.3,"h":1.6,"text":"4"}],"builtin":true}]};
@@ -1828,6 +1841,18 @@ function defaults() {
    });
  }
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
+ // Selected-object panel: collapse keeps the selection but hides the details, and stays
+ // collapsed for later selections (remembered between visits). Close deselects.
+ const INSPECTOR_KEY='page-builder-inspector-collapsed';
+ function setInspectorCollapsed(collapsed){
+  $('inspectorBody').hidden=collapsed;$('inspector').classList.toggle('collapsed',collapsed);
+  const b=$('inspectorToggle');b.setAttribute('aria-expanded',String(!collapsed));
+  b.innerHTML=collapsed?'&#9656;':'&#9662;';b.title=collapsed?'Show details':'Hide details (selection stays)';
+  try{localStorage.setItem(INSPECTOR_KEY,collapsed?'1':'0');}catch(_){}
+ }
+ $('inspectorToggle').onclick=()=>setInspectorCollapsed(!$('inspectorBody').hidden);
+ $('inspectorClose').onclick=()=>{selection=null;render();};
+ try{setInspectorCollapsed(localStorage.getItem(INSPECTOR_KEY)==='1');}catch(_){setInspectorCollapsed(false);}
  $('selectedText').oninput=()=>{const value=$('selectedText').value;change(()=>{const e=selectedEntity();if(e)e.text=C.text(value);});};
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;
