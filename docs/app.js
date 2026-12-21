@@ -6,10 +6,12 @@
  const canvas=$('canvas'), STORE='draftsight-page-builder-v6';
  // Canvas colors (Nyle theme). Drawing ink itself comes from C.ink() / CAD colors.
  const THEME={select:'#1d5fae',selectFill:'#1d5fae18',grid:'#dcdee1',gridMajor:'#c3c6cb',gridDot:'#b4b8be',
-  page:'#a6a8ad',pageActive:'#1d5fae',pageShadow:'#11121418',frame:'#55585d',label:'#4a4b50',tbOutline:'#a6a8ad'};
+  page:'#a6a8ad',pageActive:'#1d5fae',pageShadow:'#11121418',frame:'#55585d',label:'#4a4b50',tbOutline:'#a6a8ad',cut:'#cc2128'};
  const bundledDefaultLibrary=C.clone(window.PageBuilderDefaultLibrary||{format:'PageBuilderPartsLibrary',version:1,parts:[]});
  let project=C.newProject(), selectedPageId=project.pages[0].id;
  let mode='model',tool='select',selection=null,pending=null,pointer=null,moving=null,spaceDown=false,transformMode='resize';
+ // Break tool: breaking = first point picked {target,entityId,q}; breakHover = what the mouse is over.
+ let breaking=null,breakHover=null;
  let camera={x:-15,y:-230,w:310,h:240}, undo=[],redo=[],timer=null,backupTimer=null;
  let grid=true,snap=true,step=1,restored=false,viewInitialized=false,gridStyle='lines',showHiddenLayers=false;
  let placing=null,boxSelection=null,resizing=null,rotating=null,lastLegendId=null,lastInspectorKey='';
@@ -242,7 +244,7 @@
    const e=draftEntity(pending);renderEntity(overlay,e,pending.target.ox,{preview:true});
    overlay.appendChild(el('circle',{cx:pending.target.ox+pending.start.x,cy:-pending.start.y,r:pixelSize()*3,fill:THEME.select}));
   }
-  drawSelectionOverlay(overlay);
+  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);
   if(boxSelection){const b=boxSelection,a=b.start,z=b.end;overlay.appendChild(el('rect',{x:b.target.ox+Math.min(a.x,z.x),y:-Math.max(a.y,z.y),width:Math.abs(z.x-a.x),height:Math.abs(z.y-a.y),fill:THEME.selectFill,stroke:THEME.select,'stroke-width':pixelSize(),'stroke-dasharray':`${pixelSize()*5} ${pixelSize()*3}`,'pointer-events':'none'}));}
   if(placing&&placing.target&&placing.preview)renderEntity(overlay,placing.preview,placing.target.ox,{preview:true,pageIndex:indexFor(placing.target)});
   let shown=step;while(shown/pixelSize()<6)shown*=5;
@@ -318,7 +320,7 @@
   document.querySelectorAll('[data-tool]').forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('active',b.dataset.tool===tool);});
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   $('textOptions').hidden=tool!=='text';
-  const instructions={box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
+  const instructions={break:breaking?'Now click the second point. The red dashed part will be removed (circles: counterclockwise from your first click). Same spot twice splits a line. Esc picks again.':'Break: click a point on a line, circle, arc, rectangle or polyline, then a second point. The part between is removed, so a circle becomes an arc.',box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
    line:'Line: click a start point, then an end point. Drag works too. Hold Shift for horizontal / vertical. Esc cancels.',
    rect:'Rectangle: click two opposite corners, or drag. Hold Shift for a square. Esc cancels.',
    circle:'Circle: click the centre, then a point on the circle, or drag. Esc cancels.',
@@ -332,8 +334,41 @@
   inspector();renderLibrary();
  }
  function render(){renderUI();renderCanvas();}
- function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;tool='select';render();}
- function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;tool=name;render();}
+ function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool='select';render();}
+ function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool=name;render();}
+ // Break tool. First click picks a shape and a point on it; second click picks the other end.
+ // The stretch between is removed (preview: dashed red). Esc drops the first point.
+ function breakCandidate(world){
+   const target=breaking?breaking.target:targetAt(world);if(!target)return null;
+   const q={x:world.x-target.ox,y:world.y};
+   const entity=breaking?listFor(target).find(x=>x.id===breaking.entityId):hit(target,q);
+   return {target,q,entity:entity||null};
+ }
+ function updateBreakHover(world){
+   const c=breakCandidate(world);
+   if(c&&c.entity&&breaking)c.result=C.breakShape(c.entity,breaking.q,c.q);
+   breakHover=c;
+ }
+ function breakClick(world){
+   const c=breakCandidate(world);
+   if(!c||!c.entity){toast('Click on a line, circle, arc, rectangle or polyline.');return;}
+   if(!C.BREAKABLE.includes(c.entity.type)){toast(C.breakShape(c.entity).error,true);return;}
+   if(!breaking){breaking={target:c.target,entityId:c.entity.id,q:c.q};updateBreakHover(world);render();return;}
+   const r=C.breakShape(c.entity,breaking.q,c.q);
+   if(r.error){toast(r.error,true);return;}
+   const t=breaking.target,id=breaking.entityId;breaking=null;breakHover=null;
+   change(()=>{const arr=listFor(t),i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1,...r.keep);selection=null;});
+   toast(r.keep.length===1?'Done: 1 piece left.':'Done: '+r.keep.length+' pieces.');
+ }
+ function drawBreakOverlay(parent){
+   const h=breakHover;if(tool!=='break'||!h||!h.entity||!C.BREAKABLE.includes(h.entity.type))return;
+   const ox=h.target.ox,r=pixelSize()*3.5,dot=(p,fill)=>parent.appendChild(el('circle',{cx:ox+p.x,cy:-p.y,r,fill,stroke:'#fff','stroke-width':pixelSize(),'pointer-events':'none'}));
+   if(!breaking){renderEntity(parent,h.entity,ox,{color:THEME.select});dot(C.breakPoint(h.entity,C.breakParam(h.entity,h.q)),THEME.select);return;}
+   if(h.result&&!h.result.error){
+     for(const e of h.result.removed){renderEntity(parent,e,ox,{color:THEME.cut});const n=parent.lastChild;if(n){n.setAttribute('stroke-width',pixelSize()*3);n.setAttribute('stroke-dasharray',`${pixelSize()*5} ${pixelSize()*3}`);}}
+     dot(h.result.p1,THEME.cut);dot(h.result.p2,THEME.cut);
+   }
+ }
  function finishShape(){
   if(!pending)return;const p=pending,e=draftEntity(p);
   if(e.type==='circle'&&e.r<1e-6||e.type==='line'&&Math.hypot(e.x2-e.x1,e.y2-e.y1)<1e-6||e.type==='rect'&&(Math.abs(e.x2-e.x1)<1e-6||Math.abs(e.y2-e.y1)<1e-6)){
@@ -363,6 +398,7 @@
   if(target.scope==='page')selectedPageId=target.id;
   const point=localPoint(target,world);
   if(placing){placeAt(target,world);release(evt);return;}
+  if(tool==='break'){breakClick(world);release(evt);return;}
   if(tool==='select'||tool==='box') {
    const found=tool==='box'?null:hit(target,{x:world.x-target.ox,y:world.y});
    if(found){
@@ -394,6 +430,7 @@
    const q=pointer;camera={...q.camera,x:q.camera.x-(evt.clientX-q.x)*q.camera.w/q.w,y:q.camera.y-(evt.clientY-q.y)*q.camera.h/q.h};applyView();return;
   }
   const world=toWorld(evt);lastWorld=world;
+  if(tool==='break'&&!pointer){updateBreakHover(world);renderCanvas();}
   if(rotating&&pointer&&pointer.type==='rotate'){updateRotate(world);renderCanvas();return;}
   if(resizing&&pointer&&pointer.type==='resize'){updateResize(world);renderCanvas();return;}
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
@@ -504,7 +541,7 @@
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;
   if(document.querySelector('dialog[open]'))return;
-  if(evt.key==='Escape'){evt.preventDefault();cancel();return;}
+  if(evt.key==='Escape'){evt.preventDefault();if(breaking){breaking=null;breakHover=null;render();return;}cancel();return;}
   if(typing)return;
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='g'){evt.preventDefault();evt.shiftKey?ungroupSelected():groupSelected();return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='a'){evt.preventDefault();selectAll();return;}
@@ -522,7 +559,7 @@
   if(!evt.ctrlKey&&!evt.metaKey&&evt.key.toLowerCase()==='g'){evt.preventDefault();grid=!grid;saveEditorState();return;}
   if(evt.key==='Delete'||evt.key==='Backspace'){evt.preventDefault();deleteSelected();return;}
   if(evt.code==='Space'){evt.preventDefault();spaceDown=true;return;}
-  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
+  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',k:'break',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
  });
  document.addEventListener('keyup',evt=>{if(evt.code==='Space')spaceDown=false;});
  window.addEventListener('blur',()=>{spaceDown=false;pointer=null;moving=null;resizing=null;boxSelection=null;});

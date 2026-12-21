@@ -680,6 +680,79 @@ function defaults() {
     if(w<=room)return {...e,x:num(limit-w)};
     return {...e,x:num(start),h:num(Math.max(FIT_MIN_H,e.h*room/w))};
   }
+  // --- Break: remove the stretch of a shape between two points -----------------------
+  // Lines, arcs and open polylines lose the stretch between the points; clicking the same
+  // point twice splits them. Circles lose the stretch going counterclockwise from the first
+  // point to the second, leaving an arc. Rectangles and closed polylines lose the stretch
+  // going in vertex order (counterclockwise for rectangles), leaving an open polyline.
+  const BREAKABLE=['line','rect','circle','arc','path'],BREAK_EPS=1e-6;
+  function arcSpan(e){return ((e.end-e.start)%360+360)%360||360;}
+  function rectAsPath(e){
+    const x1=Math.min(e.x1,e.x2),x2=Math.max(e.x1,e.x2),y1=Math.min(e.y1,e.y2),y2=Math.max(e.y1,e.y2);
+    return {...e,type:'path',closed:true,points:[{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}]};
+  }
+  function pathSegs(e){const p=e.points,n=p.length,out=[];for(let i=0;i<n-(e.closed?0:1);i++)out.push([p[i],p[(i+1)%n]]);return out;}
+  function projectOnSeg(a,b,q){const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/d)):0;return {t,dist:Math.hypot(q.x-a.x-t*dx,q.y-a.y-t*dy)};}
+  // Position along a shape: line 0..1, arc degrees from its start, circle degrees 0..360,
+  // polyline segment index + fraction.
+  function breakParam(e,q) {
+    if(e.type==='rect')e=rectAsPath(e);
+    if(e.type==='line')return projectOnSeg({x:e.x1,y:e.y1},{x:e.x2,y:e.y2},q).t;
+    if(e.type==='circle'||e.type==='arc') {
+      const deg=(Math.atan2(q.y-e.y,q.x-e.x)*180/Math.PI+360)%360;
+      if(e.type==='circle')return deg;
+      const span=arcSpan(e),u=((deg-e.start)%360+360)%360;
+      return u<=span?u:(u-span<360-u?span:0);
+    }
+    let best=null;pathSegs(e).forEach(([a,b],i)=>{const r=projectOnSeg(a,b,q);if(!best||r.dist<best.dist)best={dist:r.dist,s:i+r.t};});
+    return best?best.s:0;
+  }
+  function breakPoint(e,s) {
+    if(e.type==='rect')e=rectAsPath(e);
+    if(e.type==='line')return {x:e.x1+(e.x2-e.x1)*s,y:e.y1+(e.y2-e.y1)*s};
+    if(e.type==='circle'||e.type==='arc'){const a=((e.type==='arc'?e.start:0)+s)*Math.PI/180;return {x:e.x+e.r*Math.cos(a),y:e.y+e.r*Math.sin(a)};}
+    const ss=pathSegs(e),n=ss.length;
+    if(!e.closed&&s>=n)return {...e.points[e.points.length-1]};
+    s=e.closed?((s%n)+n)%n:Math.max(0,s);
+    const i=Math.min(n-1,Math.floor(s)),t=s-i,[a,b]=ss[i];return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+  }
+  // Polyline points from param `from` to `to` (to may run past the end of a closed shape).
+  function subPathPoints(e,from,to) {
+    const N=e.points.length,pts=[breakPoint(e,from)];
+    for(let k=Math.floor(from)+1;k<to-BREAK_EPS;k++)pts.push({...e.points[k%N]});
+    pts.push(breakPoint(e,to));
+    return pts.map(p=>({x:num(p.x),y:num(p.y)})).filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>BREAK_EPS);
+  }
+  // Returns {keep:[new entities], removed:[preview entities], p1, p2} or {error}.
+  function breakShape(e,q1,q2) {
+    if(!e||!BREAKABLE.includes(e.type))return {error:'Break works on lines, circles, arcs, rectangles and polylines. Use Explode to shapes on parts and groups first.'};
+    const base=clone(e);for(const k of ['id','x1','y1','x2','y2','x','y','r','start','end','points','closed'])delete base[k];
+    const make=(type,props)=>({...base,...props,type,id:uid()});
+    const s1=breakParam(e,q1),s2=breakParam(e,q2),p1=breakPoint(e,s1),p2=breakPoint(e,s2);
+    const same=Math.hypot(p1.x-p2.x,p1.y-p2.y)<BREAK_EPS,keep=[],removed=[];
+    const deg=v=>num(((v%360)+360)%360);
+    if(e.type==='line') {
+      const a=Math.min(s1,s2),b=Math.max(s1,s2),P=s=>breakPoint(e,s),seg=(s,t)=>{const u=P(s),v=P(t);return make('line',{x1:num(u.x),y1:num(u.y),x2:num(v.x),y2:num(v.y)});};
+      if(a>BREAK_EPS)keep.push(seg(0,a));if(b<1-BREAK_EPS)keep.push(seg(b,1));if(!same)removed.push(seg(a,b));
+    } else if(e.type==='arc') {
+      const span=arcSpan(e),a=Math.min(s1,s2),b=Math.max(s1,s2),arc=(s,t)=>make('arc',{x:e.x,y:e.y,r:e.r,start:deg(e.start+s),end:deg(e.start+t)});
+      if(a>1e-4)keep.push(arc(0,a));if(b<span-1e-4)keep.push(arc(b,span));if(!same)removed.push(arc(a,b));
+    } else if(e.type==='circle') {
+      if(same)return {error:'Click two different points on a circle.'};
+      keep.push(make('arc',{x:e.x,y:e.y,r:e.r,start:deg(s2),end:deg(s1)}));
+      removed.push(make('arc',{x:e.x,y:e.y,r:e.r,start:deg(s1),end:deg(s2)}));
+    } else {
+      const shape=e.type==='rect'?rectAsPath(e):e,n=pathSegs(shape).length,piece=(f,t)=>{const pts=subPathPoints(shape,f,t);return pts.length>=2?make('path',{points:pts,closed:false}):null;};
+      if(shape.closed) {
+        const d=((s2-s1)%n+n)%n;
+        if(same)keep.push(piece(s1,s1+n));else{keep.push(piece(s2,s2+(n-d)));removed.push(piece(s1,s1+d));}
+      } else {
+        const a=Math.min(s1,s2),b=Math.max(s1,s2);
+        if(a>BREAK_EPS)keep.push(piece(0,a));if(b<n-BREAK_EPS)keep.push(piece(b,n));if(!same)removed.push(piece(a,b));
+      }
+    }
+    return {keep:keep.filter(Boolean),removed:removed.filter(Boolean),p1,p2};
+  }
   function boundsOf(e,p,pageIndex=0) {return unionBounds(expandEntity(e,p,pageIndex).map(rawBounds));}
   function scaledEntity(e,sx,sy,ax=0,ay=0) {
     if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw Error('Resize scale must be positive.');
@@ -712,7 +785,7 @@ function defaults() {
     });
   }
 
-  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
+  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
   root.PageBuilderCore=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

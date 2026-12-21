@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=0.6.8">
+<link rel="stylesheet" href="styles.css?v=0.6.9">
 </head>
 <body>
 <header class="app-header">
@@ -142,7 +142,7 @@
   <div class="tools" role="toolbar" aria-label="Drawing tools">
    <button data-tool="select" class="active" title="Select and move (V)">Select</button>
    <button data-tool="line" title="Line (L)">Line</button><button data-tool="rect" title="Rectangle (R)">Rectangle</button>
-   <button data-tool="circle" title="Circle (C)">Circle</button><button data-tool="text" title="Text (T)">Text</button>
+   <button data-tool="circle" title="Circle (C)">Circle</button><button data-tool="text" title="Text (T)">Text</button><button data-tool="break" title="Break (K): click two points on a shape to remove the part between. Circle → arc.">Break</button>
    <button data-tool="pan" title="Pan (H)">Pan</button>
    <span class="separator"></span><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="redoBtn" title="Redo (Ctrl+Shift+Z)">Redo</button>
    <button id="cancelBtn" title="Cancel the unfinished shape (Escape)">Cancel</button>
@@ -636,9 +636,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.6.8"></script>
-<script src="core.js?v=0.6.8"></script>
-<script src="app.js?v=0.6.8"></script>
-<script src="import-ui.js?v=0.6.8"></script>
+<script src="parts-library.js?v=0.6.9"></script>
+<script src="core.js?v=0.6.9"></script>
+<script src="app.js?v=0.6.9"></script>
+<script src="import-ui.js?v=0.6.9"></script>
 </body>
 </html>

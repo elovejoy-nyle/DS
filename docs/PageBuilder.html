@@ -58,6 +58,7 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
 #pagesSection #addPageBtn{margin-left:auto;flex:none}#pagesToggle{font-size:18px}
 .pages-current{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--blue-dark)}
 #pagesSection.collapsed .pages-current{display:block}#pagesSection.collapsed{padding:10px 0}#pagesSection.collapsed .section-heading{margin-bottom:0}
+#canvas[data-tool=break]{cursor:crosshair}
 
 </style>
 </head>
@@ -193,7 +194,7 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
   <div class="tools" role="toolbar" aria-label="Drawing tools">
    <button data-tool="select" class="active" title="Select and move (V)">Select</button>
    <button data-tool="line" title="Line (L)">Line</button><button data-tool="rect" title="Rectangle (R)">Rectangle</button>
-   <button data-tool="circle" title="Circle (C)">Circle</button><button data-tool="text" title="Text (T)">Text</button>
+   <button data-tool="circle" title="Circle (C)">Circle</button><button data-tool="text" title="Text (T)">Text</button><button data-tool="break" title="Break (K): click two points on a shape to remove the part between. Circle → arc.">Break</button>
    <button data-tool="pan" title="Pan (H)">Pan</button>
    <span class="separator"></span><button id="undoBtn" title="Undo (Ctrl+Z)">Undo</button><button id="redoBtn" title="Redo (Ctrl+Shift+Z)">Redo</button>
    <button id="cancelBtn" title="Cancel the unfinished shape (Escape)">Cancel</button>
@@ -1375,6 +1376,79 @@ function defaults() {
     if(w<=room)return {...e,x:num(limit-w)};
     return {...e,x:num(start),h:num(Math.max(FIT_MIN_H,e.h*room/w))};
   }
+  // --- Break: remove the stretch of a shape between two points -----------------------
+  // Lines, arcs and open polylines lose the stretch between the points; clicking the same
+  // point twice splits them. Circles lose the stretch going counterclockwise from the first
+  // point to the second, leaving an arc. Rectangles and closed polylines lose the stretch
+  // going in vertex order (counterclockwise for rectangles), leaving an open polyline.
+  const BREAKABLE=['line','rect','circle','arc','path'],BREAK_EPS=1e-6;
+  function arcSpan(e){return ((e.end-e.start)%360+360)%360||360;}
+  function rectAsPath(e){
+    const x1=Math.min(e.x1,e.x2),x2=Math.max(e.x1,e.x2),y1=Math.min(e.y1,e.y2),y2=Math.max(e.y1,e.y2);
+    return {...e,type:'path',closed:true,points:[{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}]};
+  }
+  function pathSegs(e){const p=e.points,n=p.length,out=[];for(let i=0;i<n-(e.closed?0:1);i++)out.push([p[i],p[(i+1)%n]]);return out;}
+  function projectOnSeg(a,b,q){const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/d)):0;return {t,dist:Math.hypot(q.x-a.x-t*dx,q.y-a.y-t*dy)};}
+  // Position along a shape: line 0..1, arc degrees from its start, circle degrees 0..360,
+  // polyline segment index + fraction.
+  function breakParam(e,q) {
+    if(e.type==='rect')e=rectAsPath(e);
+    if(e.type==='line')return projectOnSeg({x:e.x1,y:e.y1},{x:e.x2,y:e.y2},q).t;
+    if(e.type==='circle'||e.type==='arc') {
+      const deg=(Math.atan2(q.y-e.y,q.x-e.x)*180/Math.PI+360)%360;
+      if(e.type==='circle')return deg;
+      const span=arcSpan(e),u=((deg-e.start)%360+360)%360;
+      return u<=span?u:(u-span<360-u?span:0);
+    }
+    let best=null;pathSegs(e).forEach(([a,b],i)=>{const r=projectOnSeg(a,b,q);if(!best||r.dist<best.dist)best={dist:r.dist,s:i+r.t};});
+    return best?best.s:0;
+  }
+  function breakPoint(e,s) {
+    if(e.type==='rect')e=rectAsPath(e);
+    if(e.type==='line')return {x:e.x1+(e.x2-e.x1)*s,y:e.y1+(e.y2-e.y1)*s};
+    if(e.type==='circle'||e.type==='arc'){const a=((e.type==='arc'?e.start:0)+s)*Math.PI/180;return {x:e.x+e.r*Math.cos(a),y:e.y+e.r*Math.sin(a)};}
+    const ss=pathSegs(e),n=ss.length;
+    if(!e.closed&&s>=n)return {...e.points[e.points.length-1]};
+    s=e.closed?((s%n)+n)%n:Math.max(0,s);
+    const i=Math.min(n-1,Math.floor(s)),t=s-i,[a,b]=ss[i];return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+  }
+  // Polyline points from param `from` to `to` (to may run past the end of a closed shape).
+  function subPathPoints(e,from,to) {
+    const N=e.points.length,pts=[breakPoint(e,from)];
+    for(let k=Math.floor(from)+1;k<to-BREAK_EPS;k++)pts.push({...e.points[k%N]});
+    pts.push(breakPoint(e,to));
+    return pts.map(p=>({x:num(p.x),y:num(p.y)})).filter((p,i,a)=>!i||Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y)>BREAK_EPS);
+  }
+  // Returns {keep:[new entities], removed:[preview entities], p1, p2} or {error}.
+  function breakShape(e,q1,q2) {
+    if(!e||!BREAKABLE.includes(e.type))return {error:'Break works on lines, circles, arcs, rectangles and polylines. Use Explode to shapes on parts and groups first.'};
+    const base=clone(e);for(const k of ['id','x1','y1','x2','y2','x','y','r','start','end','points','closed'])delete base[k];
+    const make=(type,props)=>({...base,...props,type,id:uid()});
+    const s1=breakParam(e,q1),s2=breakParam(e,q2),p1=breakPoint(e,s1),p2=breakPoint(e,s2);
+    const same=Math.hypot(p1.x-p2.x,p1.y-p2.y)<BREAK_EPS,keep=[],removed=[];
+    const deg=v=>num(((v%360)+360)%360);
+    if(e.type==='line') {
+      const a=Math.min(s1,s2),b=Math.max(s1,s2),P=s=>breakPoint(e,s),seg=(s,t)=>{const u=P(s),v=P(t);return make('line',{x1:num(u.x),y1:num(u.y),x2:num(v.x),y2:num(v.y)});};
+      if(a>BREAK_EPS)keep.push(seg(0,a));if(b<1-BREAK_EPS)keep.push(seg(b,1));if(!same)removed.push(seg(a,b));
+    } else if(e.type==='arc') {
+      const span=arcSpan(e),a=Math.min(s1,s2),b=Math.max(s1,s2),arc=(s,t)=>make('arc',{x:e.x,y:e.y,r:e.r,start:deg(e.start+s),end:deg(e.start+t)});
+      if(a>1e-4)keep.push(arc(0,a));if(b<span-1e-4)keep.push(arc(b,span));if(!same)removed.push(arc(a,b));
+    } else if(e.type==='circle') {
+      if(same)return {error:'Click two different points on a circle.'};
+      keep.push(make('arc',{x:e.x,y:e.y,r:e.r,start:deg(s2),end:deg(s1)}));
+      removed.push(make('arc',{x:e.x,y:e.y,r:e.r,start:deg(s1),end:deg(s2)}));
+    } else {
+      const shape=e.type==='rect'?rectAsPath(e):e,n=pathSegs(shape).length,piece=(f,t)=>{const pts=subPathPoints(shape,f,t);return pts.length>=2?make('path',{points:pts,closed:false}):null;};
+      if(shape.closed) {
+        const d=((s2-s1)%n+n)%n;
+        if(same)keep.push(piece(s1,s1+n));else{keep.push(piece(s2,s2+(n-d)));removed.push(piece(s1,s1+d));}
+      } else {
+        const a=Math.min(s1,s2),b=Math.max(s1,s2);
+        if(a>BREAK_EPS)keep.push(piece(0,a));if(b<n-BREAK_EPS)keep.push(piece(b,n));if(!same)removed.push(piece(a,b));
+      }
+    }
+    return {keep:keep.filter(Boolean),removed:removed.filter(Boolean),p1,p2};
+  }
   function boundsOf(e,p,pageIndex=0) {return unionBounds(expandEntity(e,p,pageIndex).map(rawBounds));}
   function scaledEntity(e,sx,sy,ax=0,ay=0) {
     if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw Error('Resize scale must be positive.');
@@ -1407,7 +1481,7 @@ function defaults() {
     });
   }
 
-  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
+  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
   root.PageBuilderCore=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -1423,10 +1497,12 @@ function defaults() {
  const canvas=$('canvas'), STORE='draftsight-page-builder-v6';
  // Canvas colors (Nyle theme). Drawing ink itself comes from C.ink() / CAD colors.
  const THEME={select:'#1d5fae',selectFill:'#1d5fae18',grid:'#dcdee1',gridMajor:'#c3c6cb',gridDot:'#b4b8be',
-  page:'#a6a8ad',pageActive:'#1d5fae',pageShadow:'#11121418',frame:'#55585d',label:'#4a4b50',tbOutline:'#a6a8ad'};
+  page:'#a6a8ad',pageActive:'#1d5fae',pageShadow:'#11121418',frame:'#55585d',label:'#4a4b50',tbOutline:'#a6a8ad',cut:'#cc2128'};
  const bundledDefaultLibrary=C.clone(window.PageBuilderDefaultLibrary||{format:'PageBuilderPartsLibrary',version:1,parts:[]});
  let project=C.newProject(), selectedPageId=project.pages[0].id;
  let mode='model',tool='select',selection=null,pending=null,pointer=null,moving=null,spaceDown=false,transformMode='resize';
+ // Break tool: breaking = first point picked {target,entityId,q}; breakHover = what the mouse is over.
+ let breaking=null,breakHover=null;
  let camera={x:-15,y:-230,w:310,h:240}, undo=[],redo=[],timer=null,backupTimer=null;
  let grid=true,snap=true,step=1,restored=false,viewInitialized=false,gridStyle='lines',showHiddenLayers=false;
  let placing=null,boxSelection=null,resizing=null,rotating=null,lastLegendId=null,lastInspectorKey='';
@@ -1659,7 +1735,7 @@ function defaults() {
    const e=draftEntity(pending);renderEntity(overlay,e,pending.target.ox,{preview:true});
    overlay.appendChild(el('circle',{cx:pending.target.ox+pending.start.x,cy:-pending.start.y,r:pixelSize()*3,fill:THEME.select}));
   }
-  drawSelectionOverlay(overlay);
+  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);
   if(boxSelection){const b=boxSelection,a=b.start,z=b.end;overlay.appendChild(el('rect',{x:b.target.ox+Math.min(a.x,z.x),y:-Math.max(a.y,z.y),width:Math.abs(z.x-a.x),height:Math.abs(z.y-a.y),fill:THEME.selectFill,stroke:THEME.select,'stroke-width':pixelSize(),'stroke-dasharray':`${pixelSize()*5} ${pixelSize()*3}`,'pointer-events':'none'}));}
   if(placing&&placing.target&&placing.preview)renderEntity(overlay,placing.preview,placing.target.ox,{preview:true,pageIndex:indexFor(placing.target)});
   let shown=step;while(shown/pixelSize()<6)shown*=5;
@@ -1735,7 +1811,7 @@ function defaults() {
   document.querySelectorAll('[data-tool]').forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('active',b.dataset.tool===tool);});
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   $('textOptions').hidden=tool!=='text';
-  const instructions={box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
+  const instructions={break:breaking?'Now click the second point. The red dashed part will be removed (circles: counterclockwise from your first click). Same spot twice splits a line. Esc picks again.':'Break: click a point on a line, circle, arc, rectangle or polyline, then a second point. The part between is removed, so a circle becomes an arc.',box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
    line:'Line: click a start point, then an end point. Drag works too. Hold Shift for horizontal / vertical. Esc cancels.',
    rect:'Rectangle: click two opposite corners, or drag. Hold Shift for a square. Esc cancels.',
    circle:'Circle: click the centre, then a point on the circle, or drag. Esc cancels.',
@@ -1749,8 +1825,41 @@ function defaults() {
   inspector();renderLibrary();
  }
  function render(){renderUI();renderCanvas();}
- function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;tool='select';render();}
- function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;tool=name;render();}
+ function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool='select';render();}
+ function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool=name;render();}
+ // Break tool. First click picks a shape and a point on it; second click picks the other end.
+ // The stretch between is removed (preview: dashed red). Esc drops the first point.
+ function breakCandidate(world){
+   const target=breaking?breaking.target:targetAt(world);if(!target)return null;
+   const q={x:world.x-target.ox,y:world.y};
+   const entity=breaking?listFor(target).find(x=>x.id===breaking.entityId):hit(target,q);
+   return {target,q,entity:entity||null};
+ }
+ function updateBreakHover(world){
+   const c=breakCandidate(world);
+   if(c&&c.entity&&breaking)c.result=C.breakShape(c.entity,breaking.q,c.q);
+   breakHover=c;
+ }
+ function breakClick(world){
+   const c=breakCandidate(world);
+   if(!c||!c.entity){toast('Click on a line, circle, arc, rectangle or polyline.');return;}
+   if(!C.BREAKABLE.includes(c.entity.type)){toast(C.breakShape(c.entity).error,true);return;}
+   if(!breaking){breaking={target:c.target,entityId:c.entity.id,q:c.q};updateBreakHover(world);render();return;}
+   const r=C.breakShape(c.entity,breaking.q,c.q);
+   if(r.error){toast(r.error,true);return;}
+   const t=breaking.target,id=breaking.entityId;breaking=null;breakHover=null;
+   change(()=>{const arr=listFor(t),i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1,...r.keep);selection=null;});
+   toast(r.keep.length===1?'Done: 1 piece left.':'Done: '+r.keep.length+' pieces.');
+ }
+ function drawBreakOverlay(parent){
+   const h=breakHover;if(tool!=='break'||!h||!h.entity||!C.BREAKABLE.includes(h.entity.type))return;
+   const ox=h.target.ox,r=pixelSize()*3.5,dot=(p,fill)=>parent.appendChild(el('circle',{cx:ox+p.x,cy:-p.y,r,fill,stroke:'#fff','stroke-width':pixelSize(),'pointer-events':'none'}));
+   if(!breaking){renderEntity(parent,h.entity,ox,{color:THEME.select});dot(C.breakPoint(h.entity,C.breakParam(h.entity,h.q)),THEME.select);return;}
+   if(h.result&&!h.result.error){
+     for(const e of h.result.removed){renderEntity(parent,e,ox,{color:THEME.cut});const n=parent.lastChild;if(n){n.setAttribute('stroke-width',pixelSize()*3);n.setAttribute('stroke-dasharray',`${pixelSize()*5} ${pixelSize()*3}`);}}
+     dot(h.result.p1,THEME.cut);dot(h.result.p2,THEME.cut);
+   }
+ }
  function finishShape(){
   if(!pending)return;const p=pending,e=draftEntity(p);
   if(e.type==='circle'&&e.r<1e-6||e.type==='line'&&Math.hypot(e.x2-e.x1,e.y2-e.y1)<1e-6||e.type==='rect'&&(Math.abs(e.x2-e.x1)<1e-6||Math.abs(e.y2-e.y1)<1e-6)){
@@ -1780,6 +1889,7 @@ function defaults() {
   if(target.scope==='page')selectedPageId=target.id;
   const point=localPoint(target,world);
   if(placing){placeAt(target,world);release(evt);return;}
+  if(tool==='break'){breakClick(world);release(evt);return;}
   if(tool==='select'||tool==='box') {
    const found=tool==='box'?null:hit(target,{x:world.x-target.ox,y:world.y});
    if(found){
@@ -1811,6 +1921,7 @@ function defaults() {
    const q=pointer;camera={...q.camera,x:q.camera.x-(evt.clientX-q.x)*q.camera.w/q.w,y:q.camera.y-(evt.clientY-q.y)*q.camera.h/q.h};applyView();return;
   }
   const world=toWorld(evt);lastWorld=world;
+  if(tool==='break'&&!pointer){updateBreakHover(world);renderCanvas();}
   if(rotating&&pointer&&pointer.type==='rotate'){updateRotate(world);renderCanvas();return;}
   if(resizing&&pointer&&pointer.type==='resize'){updateResize(world);renderCanvas();return;}
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
@@ -1921,7 +2032,7 @@ function defaults() {
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;
   if(document.querySelector('dialog[open]'))return;
-  if(evt.key==='Escape'){evt.preventDefault();cancel();return;}
+  if(evt.key==='Escape'){evt.preventDefault();if(breaking){breaking=null;breakHover=null;render();return;}cancel();return;}
   if(typing)return;
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='g'){evt.preventDefault();evt.shiftKey?ungroupSelected():groupSelected();return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='a'){evt.preventDefault();selectAll();return;}
@@ -1939,7 +2050,7 @@ function defaults() {
   if(!evt.ctrlKey&&!evt.metaKey&&evt.key.toLowerCase()==='g'){evt.preventDefault();grid=!grid;saveEditorState();return;}
   if(evt.key==='Delete'||evt.key==='Backspace'){evt.preventDefault();deleteSelected();return;}
   if(evt.code==='Space'){evt.preventDefault();spaceDown=true;return;}
-  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
+  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',k:'break',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
  });
  document.addEventListener('keyup',evt=>{if(evt.code==='Space')spaceDown=false;});
  window.addEventListener('blur',()=>{spaceDown=false;pointer=null;moving=null;resizing=null;boxSelection=null;});

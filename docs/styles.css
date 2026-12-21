@@ -47,3 +47,4 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
 #pagesSection #addPageBtn{margin-left:auto;flex:none}#pagesToggle{font-size:18px}
 .pages-current{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--blue-dark)}
 #pagesSection.collapsed .pages-current{display:block}#pagesSection.collapsed{padding:10px 0}#pagesSection.collapsed .section-heading{margin-bottom:0}
+#canvas[data-tool=break]{cursor:crosshair}
