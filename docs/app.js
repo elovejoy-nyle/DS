@@ -12,6 +12,9 @@
  let mode='model',tool='select',selection=null,pending=null,pointer=null,moving=null,spaceDown=false,transformMode='resize';
  // Break tool: breaking = first point picked {target,entityId,q}; breakHover = what the mouse is over.
  let breaking=null,breakHover=null;
+ // Polyline tool: poly = {target, points, cursor} while placing corners.
+ // Eraser: eraseDrag = {target, ids} while the button is held; eraseHover = shape under the mouse.
+ let poly=null,eraseDrag=null,eraseHover=null;
  let camera={x:-15,y:-230,w:310,h:240}, undo=[],redo=[],timer=null,backupTimer=null;
  let grid=true,snap=true,step=1,restored=false,viewInitialized=false,gridStyle='lines',showHiddenLayers=false;
  let placing=null,boxSelection=null,resizing=null,rotating=null,lastLegendId=null,lastInspectorKey='';
@@ -244,7 +247,7 @@
    const e=draftEntity(pending);renderEntity(overlay,e,pending.target.ox,{preview:true});
    overlay.appendChild(el('circle',{cx:pending.target.ox+pending.start.x,cy:-pending.start.y,r:pixelSize()*3,fill:THEME.select}));
   }
-  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);
+  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);drawPolyOverlay(overlay);drawEraseOverlay(overlay);
   if(boxSelection){const b=boxSelection,a=b.start,z=b.end;overlay.appendChild(el('rect',{x:b.target.ox+Math.min(a.x,z.x),y:-Math.max(a.y,z.y),width:Math.abs(z.x-a.x),height:Math.abs(z.y-a.y),fill:THEME.selectFill,stroke:THEME.select,'stroke-width':pixelSize(),'stroke-dasharray':`${pixelSize()*5} ${pixelSize()*3}`,'pointer-events':'none'}));}
   if(placing&&placing.target&&placing.preview)renderEntity(overlay,placing.preview,placing.target.ox,{preview:true,pageIndex:indexFor(placing.target)});
   let shown=step;while(shown/pixelSize()<6)shown*=5;
@@ -320,7 +323,9 @@
   document.querySelectorAll('[data-tool]').forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('active',b.dataset.tool===tool);});
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   $('textOptions').hidden=tool!=='text';
-  const instructions={break:breaking?'Now click the second point. The red dashed part will be removed (circles: counterclockwise from your first click). Same spot twice splits a line. Esc picks again.':'Break: click a point on a line, circle, arc, rectangle or polyline, then a second point. The part between is removed, so a circle becomes an arc.',box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
+  const instructions={polyline:poly?'Polyline: '+poly.points.length+' corner'+(poly.points.length===1?'':'s')+'. Click to add; click the last corner again or press Enter to finish; click the first corner to close. Backspace removes a corner, Shift = straight, Esc cancels.':'Polyline: click to place each corner. Double-click or press Enter to finish; click the first corner to close the shape.',
+   erase:'Eraser: click a shape to delete it, or hold the button and drag across shapes. Red = about to be erased. Ctrl+Z brings them back.',
+   break:breaking?'Now click the second point. The red dashed part will be removed (circles: counterclockwise from your first click). Same spot twice splits a line. Esc picks again.':'Break: click a point on a line, circle, arc, rectangle or polyline, then a second point. The part between is removed, so a circle becomes an arc.',box:'Box select: drag over objects, even on a dense drawing. Selects whole objects/groups inside the box. Hold Shift to add. Escape cancels.',select:'Click to select. Drag to move. Click the selected object again to switch resize / rotate handles. Rotation snaps to 90 degrees. Shift-click or Box select works on multiple objects.',
    line:'Line: click a start point, then an end point. Drag works too. Hold Shift for horizontal / vertical. Esc cancels.',
    rect:'Rectangle: click two opposite corners, or drag. Hold Shift for a square. Esc cancels.',
    circle:'Circle: click the centre, then a point on the circle, or drag. Esc cancels.',
@@ -334,8 +339,56 @@
   inspector();renderLibrary();
  }
  function render(){renderUI();renderCanvas();}
- function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool='select';render();}
- function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;tool=name;render();}
+ function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;tool='select';render();}
+ function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;tool=name;render();}
+ // Polyline tool. Click to add corners; click the last corner again (or double-click) or press
+ // Enter to finish; click the first corner to close. Backspace removes the last corner, Shift
+ // keeps a segment horizontal/vertical, Esc throws the unfinished polyline away.
+ function polyPoint(target,world,shift){
+   let q=localPoint(target,world);
+   if(shift&&poly&&poly.points.length){const l=poly.points[poly.points.length-1];if(Math.abs(q.x-l.x)>=Math.abs(q.y-l.y))q={x:q.x,y:l.y};else q={x:l.x,y:q.y};}
+   return q;
+ }
+ function polyNearFirst(q){return poly&&poly.points.length>=3&&Math.hypot(q.x-poly.points[0].x,q.y-poly.points[0].y)<=pixelSize()*8;}
+ function polyClick(target,world,evt){
+   if(poly&&poly.target.id!==target.id){toast('Finish this polyline first (Enter), or press Esc.');return;}
+   const q=polyPoint(target,world,evt.shiftKey);
+   if(!poly){poly={target,points:[q],cursor:q};render();return;}
+   const last=poly.points[poly.points.length-1];
+   if(polyNearFirst(q)){finishPoly(true);return;}
+   if(Math.hypot(q.x-last.x,q.y-last.y)<1e-6){finishPoly(false);return;}
+   poly.points.push(q);poly.cursor=q;render();
+ }
+ function finishPoly(closed){
+   if(!poly)return;const {target,points}=poly;poly=null;
+   if(points.length<2){toast('A polyline needs at least two corners.');render();return;}
+   const e=C.entity('path',{points:points.map(p=>({x:p.x,y:p.y})),closed:closed&&points.length>=3});
+   change(()=>{listFor(target).push(e);selection=null;});
+   toast((e.closed?'Closed polyline':'Polyline')+' with '+points.length+' corners added.');
+ }
+ function drawPolyOverlay(parent){
+   if(tool!=='polyline'||!poly)return;
+   const ox=poly.target.ox,pts=[...poly.points,poly.cursor],closing=polyNearFirst(poly.cursor);
+   if(pts.length>=2)renderEntity(parent,{id:'poly-preview',type:'path',points:closing?poly.points:pts,closed:closing},ox,{preview:true});
+   poly.points.forEach((p,i)=>parent.appendChild(el('circle',{cx:ox+p.x,cy:-p.y,r:pixelSize()*(i===0&&closing?6:3),fill:i===0&&closing?'#fff':THEME.select,stroke:THEME.select,'stroke-width':pixelSize()*1.5,'pointer-events':'none'})));
+ }
+ // Eraser. Click a shape to delete it, or drag across shapes; marked shapes turn red and are
+ // deleted when the button is released (one undo step). Parts and groups go whole.
+ function eraseAlong(from,to){
+   if(!eraseDrag)return;const t=eraseDrag.target,steps=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)/(pixelSize()*4)));
+   for(let i=0;i<=steps;i++){const s=i/steps,q={x:from.x+(to.x-from.x)*s-t.ox,y:from.y+(to.y-from.y)*s};const e=hit(t,q);if(e)eraseDrag.ids.add(e.id);}
+ }
+ function finishErase(){
+   const d=eraseDrag;eraseDrag=null;if(!d||!d.ids.size){renderCanvas();return;}
+   change(()=>{const arr=listFor(d.target);for(let i=arr.length-1;i>=0;i--)if(d.ids.has(arr[i].id))arr.splice(i,1);selection=null;});
+   toast(d.ids.size===1?'Erased 1 object.':'Erased '+d.ids.size+' objects.');
+ }
+ function drawEraseOverlay(parent){
+   if(tool!=='erase')return;
+   const mark=(t,e)=>{renderEntity(parent,e,t.ox,{color:THEME.cut});const n=parent.lastChild;if(n&&n.getAttribute&&n.getAttribute('stroke'))n.setAttribute('stroke-width',pixelSize()*2.5);};
+   if(eraseDrag){const arr=listFor(eraseDrag.target);for(const e of arr)if(eraseDrag.ids.has(e.id))mark(eraseDrag.target,e);}
+   else if(eraseHover)mark(eraseHover.target,eraseHover.entity);
+ }
  // Break tool. First click picks a shape and a point on it; second click picks the other end.
  // The stretch between is removed (preview: dashed red). Esc drops the first point.
  function breakCandidate(world){
@@ -399,6 +452,11 @@
   const point=localPoint(target,world);
   if(placing){placeAt(target,world);release(evt);return;}
   if(tool==='break'){breakClick(world);release(evt);return;}
+  if(tool==='polyline'){polyClick(target,world,evt);release(evt);return;}
+  if(tool==='erase'){
+   eraseDrag={target,ids:new Set(),last:world};eraseHover=null;eraseAlong(world,world);
+   pointer={type:'erase',x:evt.clientX,y:evt.clientY};renderCanvas();return;
+  }
   if(tool==='select'||tool==='box') {
    const found=tool==='box'?null:hit(target,{x:world.x-target.ox,y:world.y});
    if(found){
@@ -431,6 +489,11 @@
   }
   const world=toWorld(evt);lastWorld=world;
   if(tool==='break'&&!pointer){updateBreakHover(world);renderCanvas();}
+  if(tool==='polyline'&&poly){poly.cursor=polyPoint(poly.target,world,evt.shiftKey);renderCanvas();}
+  if(tool==='erase'){
+   if(eraseDrag&&pointer&&pointer.type==='erase'){eraseAlong(eraseDrag.last,world);eraseDrag.last=world;renderCanvas();}
+   else if(!pointer){const t=targetAt(world),e=t&&hit(t,{x:world.x-t.ox,y:world.y});const prev=eraseHover&&eraseHover.entity.id;eraseHover=e?{target:t,entity:e}:null;if((e&&e.id)!==prev)renderCanvas();}
+  }
   if(rotating&&pointer&&pointer.type==='rotate'){updateRotate(world);renderCanvas();return;}
   if(resizing&&pointer&&pointer.type==='resize'){updateResize(world);renderCanvas();return;}
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
@@ -461,6 +524,8 @@
    if(m.dx||m.dy)change(()=>replaceSelected(m.originals.map(e=>C.moved(e,m.dx,m.dy))));
    else if(m.toggleTransform&&Math.hypot(evt.clientX-p.x,evt.clientY-p.y)<5){transformMode=transformMode==='resize'?'rotate':'resize';render();}
    else render();
+  } else if(p.type==='erase'){
+   finishErase();
   } else if(p.type==='draw'&&pending){
    pending.end=localPoint(pending.target,toWorld(evt));pending.shift=evt.shiftKey;
    if(p.second||Math.hypot(evt.clientX-p.x,evt.clientY-p.y)>4)finishShape();else renderCanvas();
@@ -516,7 +581,7 @@
      if(target.scope==='page')selectedPageId=target.id;setSelection(target,copies.map(e=>e.id));});
  }
  $('copyBtn').onclick=copySelected;$('pasteBtn').onclick=pasteClipboard;
- canvas.addEventListener('pointerleave',()=>{lastWorld=null;});
+ canvas.addEventListener('pointerleave',()=>{lastWorld=null;if(eraseHover&&!eraseDrag){eraseHover=null;renderCanvas();}});
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
  // Collapsible sidebar sections: a toggle button hides the section body, the section gets a
  // .collapsed class, and the state is remembered between visits under storageKey.
@@ -541,7 +606,9 @@
  document.addEventListener('keydown',evt=>{
   const tag=evt.target.tagName,typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||evt.target.isContentEditable;
   if(document.querySelector('dialog[open]'))return;
-  if(evt.key==='Escape'){evt.preventDefault();if(breaking){breaking=null;breakHover=null;render();return;}cancel();return;}
+  if(evt.key==='Escape'){evt.preventDefault();if(breaking){breaking=null;breakHover=null;render();return;}if(poly){poly=null;render();return;}cancel();return;}
+  if(poly&&!typing&&evt.key==='Enter'){evt.preventDefault();finishPoly(false);return;}
+  if(poly&&!typing&&evt.key==='Backspace'){evt.preventDefault();poly.points.pop();if(!poly.points.length)poly=null;render();return;}
   if(typing)return;
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='g'){evt.preventDefault();evt.shiftKey?ungroupSelected():groupSelected();return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='a'){evt.preventDefault();selectAll();return;}
@@ -559,10 +626,10 @@
   if(!evt.ctrlKey&&!evt.metaKey&&evt.key.toLowerCase()==='g'){evt.preventDefault();grid=!grid;saveEditorState();return;}
   if(evt.key==='Delete'||evt.key==='Backspace'){evt.preventDefault();deleteSelected();return;}
   if(evt.code==='Space'){evt.preventDefault();spaceDown=true;return;}
-  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',k:'break',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
+  if(!evt.ctrlKey&&!evt.metaKey&&!evt.altKey){const shortcuts={v:'select',b:'box',l:'line',r:'rect',c:'circle',t:'text',k:'break',p:'polyline',e:'erase',h:'pan'};const name=shortcuts[evt.key.toLowerCase()];if(name){evt.preventDefault();setTool(name);}}
  });
  document.addEventListener('keyup',evt=>{if(evt.code==='Space')spaceDown=false;});
- window.addEventListener('blur',()=>{spaceDown=false;pointer=null;moving=null;resizing=null;boxSelection=null;});
+ window.addEventListener('blur',()=>{spaceDown=false;pointer=null;moving=null;resizing=null;boxSelection=null;eraseDrag=null;});
  $('addPageBtn').onclick=()=>change(()=>{
   if(project.pages.length>=200)throw Error('Maximum 200 pages.');
   const p=C.newPage(project.pages.length+1);p.number=page().number;p.revision=page().revision;for(const k of C.PAGE_FIELDS)p[k]=page()[k];project.pages.push(p);selectedPageId=p.id;selection=null;pending=null;
