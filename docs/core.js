@@ -1,7 +1,7 @@
-/* Page Builder 0.6.0. Project geometry, source layers, libraries, and text exporters; no network calls. */
+/* Page Builder 0.65. Project geometry, source layers, libraries, and text exporters; no network calls. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.0';
+  const VERSION = '0.65.0';
   // CAD TEXT height describes glyph height, not a browser CSS em square.
   // Arial's approximate cap-height ratio keeps browser previews closer to CAD.
   const TEXT_EM = 1.4;

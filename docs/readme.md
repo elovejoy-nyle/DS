@@ -1,10 +1,19 @@
-# DraftSight Page Builder 0.6
+# DraftSight Page Builder 0.65
 
-Open **PageBuilder.html** for the self-contained browser app.
+Live at https://elovejoy-nyle.github.io/DS/. Open **PageBuilder.html** for the self-contained offline copy.
 
 The goal is not to replace DraftSight. Page Builder is a fast schematic repair/drafting tool: open or build a drawing, fix common geometry/page/title-block problems, then export a text DXF for DraftSight.
 
-## New in 0.6: repair-oriented CAD import
+## New in 0.65
+
+- **Part designer** view for the official parts library: edit, add, copy or delete parts with the normal tools, then **Download library** and push the new `parts-library.json`. **Send selection to Part designer** turns drawn shapes into a part.
+- **Drawing tools:** Polyline (P), Break (K, e.g. circle to arc), Erase (E), copy / cut / paste (Ctrl+C / X / V, pastes under the mouse, also across pages).
+- **Object snap** (F3): lock onto ends, midpoints, centers and quadrants of existing shapes.
+- **Nyle theme** (red / blue / black / white), collapsible Pages and Selected-object panels.
+- **Title block** fields shrink to fit their cell instead of running past it.
+- **Speed:** redraws about 30x faster on large drawings; panning no longer redraws at all.
+
+## 0.6: repair-oriented CAD import
 
 The importer now retains source layer metadata instead of flattening everything into visible geometry.
 
@@ -50,9 +59,9 @@ The master/default symbol definitions live in:
 parts-library.json
 ```
 
-Edit that file to change the default Ethernet port, contactor, NTC, motor, etc. Default parts are generic geometry and do not contain automatic `K1`, `J1`, or `M1` labels; add drawing-specific labels with the normal Text tool.
+The easiest way to change it is the **Part designer** tab: edit or add parts, click **Download library**, replace `docs/parts-library.json` with the downloaded file, then commit and push. The live site reads the JSON directly, so no build step is needed for the website. Default parts are generic geometry and do not contain automatic `K1`, `J1`, or `M1` labels; add drawing-specific labels with the normal Text tool.
 
-`parts-library.js` is generated. Do not edit it directly. Rebuild after editing the master JSON:
+`parts-library.js` is generated for the offline `PageBuilder.html` / file:// copy. Do not edit it directly. Rebuild it after changing the JSON:
 
 ```text
 python build.py

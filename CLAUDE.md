@@ -3,6 +3,8 @@
 A browser app for making DraftSight drawings simple: pages, a shared title block with
 auto-numbering (`{PAGE} OF {PAGECOUNT}`), a parts library of schematic symbols, and a
 plain-text DXF export that DraftSight opens directly. Goal: simple enough that a kid could use it.
+For PC browsers only: don't spend effort on phone / narrow layouts (below 760 px the existing
+stacked layout kicks in; test at desktop width).
 Live at https://elovejoy-nyle.github.io/DS/ (GitHub Pages, served from `docs/`).
 
 ## Layout
@@ -22,7 +24,9 @@ Live at https://elovejoy-nyle.github.io/DS/ (GitHub Pages, served from `docs/`).
   - `PageBuilder.html` - generated single-file portable build. Never edit by hand.
   - `index.html` + `styles.css` - shell. (`style.css` is unused.)
   - `Page_Builder_v0.3.html` - old snapshot; leave alone.
-  - `tests/` - Node core tests, Playwright browser tests, ezdxf DXF checks; `TEST-REPORT.md` summarizes.
+  - `tests/` - Node core tests, Playwright browser tests, ezdxf DXF checks; `TEST-REPORT.md`
+    summarizes (written for 0.6; not re-run since).
+  - `readme.md`, `CHANGELOG.md` - user-facing notes; add a changelog entry for new features.
 - `Dev/` - experiments (DWG importer beta, sample DWG parts). Not served.
 - `AutoLISP/`, `inkscape/`, `DCS/` - earlier side projects (LISP scripts, an Inkscape extension).
 
@@ -36,6 +40,18 @@ python build.py
 
 (`rebuild.bat` does the same on Windows.) Commit the regenerated `parts-library.js`,
 `index.html`, and `PageBuilder.html` together with the source change.
+
+`build.py` bakes the current `parts-library.json` into `parts-library.js` and `PageBuilder.html`.
+If the owner has an **uncommitted** library change in the working tree, don't commit generated
+files built from it: build in a scratch copy of `docs/` using `git show HEAD:docs/parts-library.json`,
+or ask. Never commit or revert the owner's `parts-library.json` without asking.
+
+## Version
+
+The app version is **0.65**. It appears in the header badge (`<small>` in `docs/index.html`),
+`VERSION` in `core.js` (also written into the LISP export), the `docs/readme.md` title, and
+`docs/CHANGELOG.md`. The `?v=` tags in `index.html` started at `0.65` too; any later change to
+the scripts or stylesheet needs a new `?v=` value (e.g. `0.65.1`) even if the app version stays.
 
 ## Rules that bite
 

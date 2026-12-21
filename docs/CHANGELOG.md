@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.65
+
+- Part designer view for the official parts library, with Download library; Send selection to Part designer; Edit in Part designer. The live site reads `parts-library.json` directly.
+- New tools: Polyline (P), Break (K), Erase (E); copy / cut / paste (Ctrl+C / X / V).
+- Object snap (F3) to ends, midpoints, centers and quadrants, while drawing, dragging line ends and moving.
+- Nyle red / blue / black / white theme; collapsible Pages and Selected-object panels; older library buttons under More library options.
+- Title block fields with `{VARIABLES}` slide left, then shrink, to fit their cell.
+- Redraws ~30x faster on large drawings (layout read once per redraw); panning only moves the view.
+- Versioned script / stylesheet tags so browsers never mix old and new files; `build.py` handles them.
+- Undo no longer changes grid / snap / object-snap settings.
+
 ## 0.6.0
 
 - Reworked CAD import around schematic repair rather than treating the entire imported Model as one physical page.
