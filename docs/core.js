@@ -350,7 +350,7 @@ function defaults() {
       add(entity('rect',{x1:0,y1:0,x2:W,y2:H}),x,0,'PAGE-EDGE',page,i);
       if(page.frame!==false)add(entity('rect',{x1:m,y1:m,x2:W-m,y2:H-m}),x,0,'PAGE-FRAME',page,i);
       page.entities.forEach(e=>expandEntity(e,p,i).forEach(q=>add(q,x,0,q.layer||'SCHEMATIC',page,i)));
-      if(p.titleBlock.enabled) p.titleBlock.entities.forEach(e=>expandEntity(e,p,i).forEach(q=>add(q,x+W-m-p.titleBlock.width,m,'PAGE-FRAME',page,i)));
+      if(p.titleBlock.enabled) p.titleBlock.entities.forEach(e=>expandEntity(e,p,i).forEach(q=>add(q.type==='text'?fitTemplateText(q,vars(q.text,page,i,p.pages.length),p.titleBlock):q,x+W-m-p.titleBlock.width,m,'PAGE-FRAME',page,i)));
     });
     return out;
   }
@@ -644,6 +644,42 @@ function defaults() {
     if(e.type==='group')return e.entities.flatMap(q=>expandEntity(q,p,pageIndex));
     return e.type==='symbol'?symbolGeometry(e):e.type==='legend'?legendGeometry(e,p,pageIndex):[clone(e)];
   }
+  // --- Title block auto-fit -------------------------------------------------
+  // A filled-in field such as {TITLE} shrinks its text height until it fits the
+  // cell it sits in. The cell's right edge is the nearest vertical template line
+  // (or rectangle side) to the right of the text that spans the text's baseline,
+  // so this works for any user-designed title block with no extra settings.
+  const FIT_PAD=1, FIT_MIN_H=1;
+  let measureCtx=null;
+  function textLength(s,h) {
+    if(measureCtx===null){try{measureCtx=typeof document!=='undefined'?document.createElement('canvas').getContext('2d'):false;}catch(_){measureCtx=false;}}
+    if(measureCtx){measureCtx.font='100px Arial';return measureCtx.measureText(String(s)).width*h*TEXT_EM/100;}
+    return String(s).length*h*TEXT_EM*.62;
+  }
+  function cellEdges(template,e) {
+    let left=0,right=template.width;
+    const consider=(x,ya,yb)=>{
+      if(e.y<Math.min(ya,yb)-1e-6||e.y>Math.max(ya,yb)+1e-6)return;
+      if(x>e.x+FIT_PAD&&x<right)right=x;
+      else if(x<=e.x&&x>left)left=x;
+    };
+    for(const q of template.entities) {
+      if(q.type==='line'&&Math.abs(q.x1-q.x2)<1e-6)consider(q.x1,q.y1,q.y2);
+      else if(q.type==='rect'){consider(q.x1,q.y1,q.y2);consider(q.x2,q.y1,q.y2);}
+    }
+    return {left,right};
+  }
+  // Too long: first slide left toward the cell's left edge, then shrink the height.
+  function fitTemplateText(e,resolved,template) {
+    if(!e||e.type!=='text'||e.literal||e.halign||e.angle||!/\{[A-Z_]+\}/.test(e.text))return e;
+    const {left,right}=cellEdges(template,e),limit=right-FIT_PAD;
+    const w=textLength(resolved,e.h)*finite(e.widthFactor,1);
+    if(w<=limit-e.x)return e;
+    const start=Math.min(e.x,left+FIT_PAD),room=limit-start;
+    if(room<=0)return e;
+    if(w<=room)return {...e,x:num(limit-w)};
+    return {...e,x:num(start),h:num(Math.max(FIT_MIN_H,e.h*room/w))};
+  }
   function boundsOf(e,p,pageIndex=0) {return unionBounds(expandEntity(e,p,pageIndex).map(rawBounds));}
   function scaledEntity(e,sx,sy,ax=0,ay=0) {
     if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw Error('Resize scale must be positive.');
@@ -676,7 +712,7 @@ function defaults() {
     });
   }
 
-  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
+  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
   root.PageBuilderCore=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

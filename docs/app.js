@@ -95,7 +95,11 @@
   const matrix=canvas.getScreenCTM();if(!matrix)return {x:0,y:0};
   const q=p.matrixTransform(matrix.inverse());return {x:q.x,y:-q.y};
  }
- function pixelSize(){return camera.w/Math.max(1,canvas.getBoundingClientRect().width);}
+ // Canvas width in screen pixels, measured once per redraw. Measuring inside the
+ // per-entity render loop forced a browser layout for every object (seconds at 5k objects).
+ let canvasPx=0;
+ function measureStage(){canvasPx=canvas.getBoundingClientRect().width;}
+ function pixelSize(){if(!canvasPx)measureStage();return camera.w/Math.max(1,canvasPx);}
  function textWidth(e,value){measure.font='100px Arial';return measure.measureText(value===undefined?e.text:value).width*e.h*C.TEXT_EM/100;}
  function entityBounds(e) {
    if(e.type==='group')return C.unionBounds(e.entities.map(entityBounds));
@@ -176,6 +180,7 @@
   return {id:'preview',type:p.type,x1:start.x,y1:start.y,x2:C.num(end.x),y2:C.num(end.y)};
  }
  function renderCanvas() {
+  measureStage();
   canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
   canvas.dataset.tool=tool;canvas.dataset.panning=String(!!(pointer&&pointer.type==='pan'));
   canvas.replaceChildren();
@@ -198,7 +203,8 @@
     const selected=isSelected(e,target),displayed=selected?displayedEntity(e):e;
     const i=indexFor(target),p=target.scope==='title'?page():project.pages[i];
     const resolved=e.type==='text'?(e.literal?e.text:C.vars(e.text,p,i,project.pages.length)):undefined;
-    renderEntity(scene,displayed,ox,{selected,resolved,pageIndex:i});
+    const shown=target.scope==='title'&&e.type==='text'?C.fitTemplateText(displayed,resolved,project.titleBlock):displayed;
+    renderEntity(scene,shown,ox,{selected,resolved,pageIndex:i});
    });
   }
   if(mode==='title') {
@@ -217,7 +223,11 @@
     showEditable(p.entities,{scope:'page',id:p.id},x);
     if(project.titleBlock.enabled){
      const bx=x+W-m-project.titleBlock.width;
-     project.titleBlock.entities.forEach(e=>renderEntity(scene,C.moved(e,0,m),bx,{pageIndex:i,resolved:e.type==='text'?(e.literal?e.text:C.vars(e.text,p,i,project.pages.length)):undefined}));
+     project.titleBlock.entities.forEach(e=>{
+      const resolved=e.type==='text'?(e.literal?e.text:C.vars(e.text,p,i,project.pages.length)):undefined;
+      const fitted=e.type==='text'?C.fitTemplateText(e,resolved,project.titleBlock):e;
+      renderEntity(scene,C.moved(fitted,0,m),bx,{pageIndex:i,resolved});
+     });
     }
     scene.appendChild(el('text',{x,y:-H-pixelSize()*8,'font-size':pixelSize()*12,fill:'#435c75'},`Page ${i+1} - ${p.title || 'UNTITLED'}`));
    });
