@@ -1,0 +1,24 @@
+[
+  {
+    "file": "features.dxf",
+    "errors": 0,
+    "fixes": 0,
+    "model_entity_count": 197,
+    "sheet_count": 2,
+    "units": "mm",
+    "viewport_scale": "1:1",
+    "viewport_gap_checked_mm": 10,
+    "locked_viewports": true
+  },
+  {
+    "file": "core-fixture.dxf",
+    "errors": 0,
+    "fixes": 0,
+    "model_entity_count": 108,
+    "sheet_count": 2,
+    "units": "mm",
+    "viewport_scale": "1:1",
+    "viewport_gap_checked_mm": 10,
+    "locked_viewports": true
+  }
+]

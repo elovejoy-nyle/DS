@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "standalone v0.6 starts without page errors",
+    "first selection click is resize mode",
+    "second click toggles selected object to rotate mode",
+    "rotate selection button snaps selected symbol by 90 degrees",
+    "shift-click creates a multi-selection",
+    "multi-selection rotates together",
+    "source layer panel shows imported layers",
+    "hidden source layer starts hidden",
+    "show hidden layers reveals retained geometry",
+    "hidden layer remains in DXF export rather than being deleted",
+    "three-page DXF fixture exists",
+    "import preview reconstructs three physical pages",
+    "multi-page import cannot be inserted into one current page",
+    "review enables opening multi-page import",
+    "accepted import has three pages and 10 mm model gap",
+    "no browser page errors during tests"
+  ],
+  "count": 16,
+  "status": "pass"
+}

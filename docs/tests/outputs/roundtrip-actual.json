@@ -1,0 +1,1276 @@
+{
+  "format": "DraftSightPageBuilder",
+  "version": 4,
+  "units": "mm",
+  "coordinateSystem": "cad-y-up",
+  "paper": {
+    "preset": "letter",
+    "orientation": "portrait",
+    "width": 215.9,
+    "height": 279.4
+  },
+  "gap": 10,
+  "margin": 8,
+  "titleBlock": {
+    "enabled": true,
+    "width": 145,
+    "height": 40,
+    "entities": [
+      {
+        "id": "e_xr86utmhmvb10mea",
+        "type": "rect",
+        "x1": 0,
+        "y1": 0,
+        "x2": 145,
+        "y2": 40
+      },
+      {
+        "id": "e_jto2jz3emvb10mea",
+        "type": "line",
+        "x1": 0,
+        "y1": 28,
+        "x2": 145,
+        "y2": 28
+      },
+      {
+        "id": "e_pbl6vvkhmvb10mea",
+        "type": "line",
+        "x1": 0,
+        "y1": 15.5,
+        "x2": 145,
+        "y2": 15.5
+      },
+      {
+        "id": "e_j4l4a4a2mvb10mec",
+        "type": "line",
+        "x1": 0,
+        "y1": 8,
+        "x2": 145,
+        "y2": 8
+      },
+      {
+        "id": "e_dqp46g9hmvb10mec",
+        "type": "line",
+        "x1": 55,
+        "y1": 0,
+        "x2": 55,
+        "y2": 40
+      },
+      {
+        "id": "e_38tceblwmvb10mec",
+        "type": "line",
+        "x1": 120,
+        "y1": 8,
+        "x2": 120,
+        "y2": 15.5
+      },
+      {
+        "id": "e_31vxuad3mvb10mec",
+        "type": "line",
+        "x1": 110,
+        "y1": 0,
+        "x2": 110,
+        "y2": 8
+      },
+      {
+        "id": "e_ij52m4zmmvb10mec",
+        "type": "text",
+        "x": 1.5,
+        "y": 37.5,
+        "h": 1.8,
+        "text": "PRODUCTION START DATE"
+      },
+      {
+        "id": "e_fihakl0gmvb10mec",
+        "type": "text",
+        "x": 2,
+        "y": 31.5,
+        "h": 3,
+        "text": "{PRODUCTION_START_DATE}"
+      },
+      {
+        "id": "e_x1zskgwbmvb10mec",
+        "type": "text",
+        "x": 56.5,
+        "y": 37.5,
+        "h": 1.8,
+        "text": "TITLE"
+      },
+      {
+        "id": "e_urt66drdmvb10mec",
+        "type": "text",
+        "x": 78,
+        "y": 31.5,
+        "h": 4,
+        "text": "{TITLE}"
+      },
+      {
+        "id": "e_cy4vte4wmvb10mec",
+        "type": "text",
+        "x": 1.5,
+        "y": 25.5,
+        "h": 1.8,
+        "text": "PRODUCTION END DATE"
+      },
+      {
+        "id": "e_7prx5pqhmvb10mec",
+        "type": "text",
+        "x": 2,
+        "y": 19,
+        "h": 3,
+        "text": "{PRODUCTION_END_DATE}"
+      },
+      {
+        "id": "e_vtux36hcmvb10mec",
+        "type": "text",
+        "x": 56.5,
+        "y": 25.5,
+        "h": 1.8,
+        "text": "MODEL"
+      },
+      {
+        "id": "e_yirmnq88mvb10mec",
+        "type": "text",
+        "x": 74,
+        "y": 19,
+        "h": 4,
+        "text": "{MODEL}"
+      },
+      {
+        "id": "e_k4gvclv7mvb10mec",
+        "type": "text",
+        "x": 1.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "DRAWN BY"
+      },
+      {
+        "id": "e_c2jmo13ymvb10mec",
+        "type": "text",
+        "x": 2,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{DRAWN_BY}"
+      },
+      {
+        "id": "e_rj08ieanmvb10mec",
+        "type": "text",
+        "x": 56.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "DWG NUMBER"
+      },
+      {
+        "id": "e_zw0sx656mvb10mec",
+        "type": "text",
+        "x": 84,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{DRAWING_NUMBER}"
+      },
+      {
+        "id": "e_cy7jrn3cmvb10mec",
+        "type": "text",
+        "x": 121.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "REV"
+      },
+      {
+        "id": "e_d9h5h3tbmvb10mec",
+        "type": "text",
+        "x": 130,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{REVISION}"
+      },
+      {
+        "id": "e_wjsgogd0mvb10mec",
+        "type": "text",
+        "x": 1.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "CHECKED"
+      },
+      {
+        "id": "e_wlwx4z5bmvb10mec",
+        "type": "text",
+        "x": 2,
+        "y": 1.6,
+        "h": 2.8,
+        "text": "{CHECKED}"
+      },
+      {
+        "id": "e_07xk7ptfmvb10mec",
+        "type": "text",
+        "x": 56.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "SCALE"
+      },
+      {
+        "id": "e_09n2tuhpmvb10mec",
+        "type": "text",
+        "x": 77,
+        "y": 1.6,
+        "h": 3,
+        "text": "{SCALE}"
+      },
+      {
+        "id": "e_v5w8f5ufmvb10mec",
+        "type": "text",
+        "x": 111.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "SHEET"
+      },
+      {
+        "id": "e_4pla1k5rmvb10mec",
+        "type": "text",
+        "x": 118,
+        "y": 1.6,
+        "h": 3,
+        "text": "{PAGE} OF {PAGECOUNT}"
+      }
+    ]
+  },
+  "library": [
+    {
+      "id": "builtin-no",
+      "name": "Normally open contact",
+      "prefix": "K",
+      "abbreviation": "NO",
+      "description": "Normally open contact",
+      "geometry": [
+        {
+          "id": "e_q3xdep24mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 8,
+          "y2": 6
+        },
+        {
+          "id": "e_qp1ykl9rmvb10med",
+          "type": "line",
+          "x1": 8,
+          "y1": 2,
+          "x2": 8,
+          "y2": 10
+        },
+        {
+          "id": "e_fk2ckkiimvb10med",
+          "type": "line",
+          "x1": 14,
+          "y1": 2,
+          "x2": 14,
+          "y2": 10
+        },
+        {
+          "id": "e_43maihgzmvb10med",
+          "type": "line",
+          "x1": 14,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_vl9qqpc3mvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 14,
+          "h": 2.4,
+          "text": "[[REF]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-nc",
+      "name": "Normally closed contact",
+      "prefix": "K",
+      "abbreviation": "NC",
+      "description": "Normally closed contact",
+      "geometry": [
+        {
+          "id": "e_fnlt7cyrmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 8,
+          "y2": 6
+        },
+        {
+          "id": "e_yv6svzhzmvb10med",
+          "type": "line",
+          "x1": 8,
+          "y1": 2,
+          "x2": 8,
+          "y2": 10
+        },
+        {
+          "id": "e_0zc4jyfbmvb10med",
+          "type": "line",
+          "x1": 14,
+          "y1": 2,
+          "x2": 14,
+          "y2": 10
+        },
+        {
+          "id": "e_1dk5u85ymvb10med",
+          "type": "line",
+          "x1": 14,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_ixy3xiyumvb10med",
+          "type": "line",
+          "x1": 5,
+          "y1": 0,
+          "x2": 17,
+          "y2": 12
+        },
+        {
+          "id": "e_fl522jyfmvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 14,
+          "h": 2.4,
+          "text": "[[REF]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-3no",
+      "name": "Contactor - three NO power poles",
+      "prefix": "K",
+      "abbreviation": "K",
+      "description": "Three-pole normally open contactor (power contacts)",
+      "geometry": [
+        {
+          "id": "e_s5bl2r1amvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 32,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_v47wc9rmmvb10med",
+          "type": "line",
+          "x1": 5,
+          "y1": 2,
+          "x2": 5,
+          "y2": 10
+        },
+        {
+          "id": "e_bjj4lmtomvb10med",
+          "type": "circle",
+          "x": 5,
+          "y": 10,
+          "r": 0.6
+        },
+        {
+          "id": "e_nc2w07dmmvb10med",
+          "type": "line",
+          "x1": 5,
+          "y1": 10,
+          "x2": 9,
+          "y2": 20
+        },
+        {
+          "id": "e_ckqs6eu9mvb10med",
+          "type": "line",
+          "x1": 5,
+          "y1": 22,
+          "x2": 5,
+          "y2": 29
+        },
+        {
+          "id": "e_ro0fhg5pmvb10med",
+          "type": "circle",
+          "x": 5,
+          "y": 22,
+          "r": 0.6
+        },
+        {
+          "id": "e_mdu9rei2mvb10med",
+          "type": "line",
+          "x1": 17,
+          "y1": 2,
+          "x2": 17,
+          "y2": 10
+        },
+        {
+          "id": "e_vvrybxjymvb10med",
+          "type": "circle",
+          "x": 17,
+          "y": 10,
+          "r": 0.6
+        },
+        {
+          "id": "e_xr3o2529mvb10med",
+          "type": "line",
+          "x1": 17,
+          "y1": 10,
+          "x2": 21,
+          "y2": 20
+        },
+        {
+          "id": "e_cqo1pno4mvb10med",
+          "type": "line",
+          "x1": 17,
+          "y1": 22,
+          "x2": 17,
+          "y2": 29
+        },
+        {
+          "id": "e_rwrx6yl6mvb10med",
+          "type": "circle",
+          "x": 17,
+          "y": 22,
+          "r": 0.6
+        },
+        {
+          "id": "e_2k996moemvb10med",
+          "type": "line",
+          "x1": 29,
+          "y1": 2,
+          "x2": 29,
+          "y2": 10
+        },
+        {
+          "id": "e_nj2qd7ncmvb10med",
+          "type": "circle",
+          "x": 29,
+          "y": 10,
+          "r": 0.6
+        },
+        {
+          "id": "e_qnd9ajxlmvb10med",
+          "type": "line",
+          "x1": 29,
+          "y1": 10,
+          "x2": 33,
+          "y2": 20
+        },
+        {
+          "id": "e_n3injfbcmvb10med",
+          "type": "line",
+          "x1": 29,
+          "y1": 22,
+          "x2": 29,
+          "y2": 29
+        },
+        {
+          "id": "e_t8xemgfnmvb10med",
+          "type": "circle",
+          "x": 29,
+          "y": 22,
+          "r": 0.6
+        },
+        {
+          "id": "e_n16c4wrhmvb10med",
+          "type": "line",
+          "x1": 9,
+          "y1": 17,
+          "x2": 11,
+          "y2": 17
+        },
+        {
+          "id": "e_bopbuqhkmvb10med",
+          "type": "line",
+          "x1": 13,
+          "y1": 17,
+          "x2": 15,
+          "y2": 17
+        },
+        {
+          "id": "e_x1qaamqzmvb10med",
+          "type": "line",
+          "x1": 17,
+          "y1": 17,
+          "x2": 19,
+          "y2": 17
+        },
+        {
+          "id": "e_tzr4gfy0mvb10med",
+          "type": "line",
+          "x1": 21,
+          "y1": 17,
+          "x2": 23,
+          "y2": 17
+        },
+        {
+          "id": "e_d7lpvxk2mvb10med",
+          "type": "line",
+          "x1": 25,
+          "y1": 17,
+          "x2": 27,
+          "y2": 17
+        },
+        {
+          "id": "e_514psjx5mvb10med",
+          "type": "line",
+          "x1": 29,
+          "y1": 17,
+          "x2": 31,
+          "y2": 17
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-coil",
+      "name": "Relay / contactor coil",
+      "prefix": "K",
+      "abbreviation": "COIL",
+      "description": "Relay or contactor coil",
+      "geometry": [
+        {
+          "id": "e_u69xvd9amvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 6,
+          "y2": 6
+        },
+        {
+          "id": "e_otykbthxmvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 1,
+          "x2": 18,
+          "y2": 11
+        },
+        {
+          "id": "e_q2juj50umvb10med",
+          "type": "line",
+          "x1": 18,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_m0f2h7xwmvb10med",
+          "type": "text",
+          "x": 6,
+          "y": 15,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_gq9ra9cdmvb10med",
+          "type": "text",
+          "x": 0,
+          "y": 10,
+          "h": 1.6,
+          "text": "A1"
+        },
+        {
+          "id": "e_6vs1axiwmvb10med",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "h": 1.6,
+          "text": "A2"
+        },
+        {
+          "id": "e_sl1rgb9umvb10med",
+          "type": "text",
+          "x": 6,
+          "y": -4,
+          "h": 2,
+          "text": "[[VALUE]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-ethernet",
+      "name": "Ethernet port - generic 8-pin",
+      "prefix": "J",
+      "abbreviation": "ETH",
+      "description": "Ethernet port (generic connector, verify pinout)",
+      "geometry": [
+        {
+          "id": "e_3ktseqpbmvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 1,
+          "x2": 28,
+          "y2": 34
+        },
+        {
+          "id": "e_xpxhyjzvmvb10med",
+          "type": "text",
+          "x": 10,
+          "y": 28,
+          "h": 2.2,
+          "text": "ETH"
+        },
+        {
+          "id": "e_8j011pbkmvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 38,
+          "h": 2.5,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_5g9lpywpmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 25,
+          "x2": 6,
+          "y2": 25
+        },
+        {
+          "id": "e_4qqu9yx9mvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 24.3,
+          "h": 1.6,
+          "text": "1"
+        },
+        {
+          "id": "e_nq4d95dmmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 22,
+          "x2": 6,
+          "y2": 22
+        },
+        {
+          "id": "e_yezzdr9lmvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 21.3,
+          "h": 1.6,
+          "text": "2"
+        },
+        {
+          "id": "e_03za3gxvmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 19,
+          "x2": 6,
+          "y2": 19
+        },
+        {
+          "id": "e_xh7g3wlomvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 18.3,
+          "h": 1.6,
+          "text": "3"
+        },
+        {
+          "id": "e_4xqyygarmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 16,
+          "x2": 6,
+          "y2": 16
+        },
+        {
+          "id": "e_m9dsh1ysmvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 15.3,
+          "h": 1.6,
+          "text": "4"
+        },
+        {
+          "id": "e_namb2ebhmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 13,
+          "x2": 6,
+          "y2": 13
+        },
+        {
+          "id": "e_72zp1c4imvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 12.3,
+          "h": 1.6,
+          "text": "5"
+        },
+        {
+          "id": "e_2e4u2f2dmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 10,
+          "x2": 6,
+          "y2": 10
+        },
+        {
+          "id": "e_az0papqamvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 9.3,
+          "h": 1.6,
+          "text": "6"
+        },
+        {
+          "id": "e_b04snb78mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 7,
+          "x2": 6,
+          "y2": 7
+        },
+        {
+          "id": "e_3lutuavzmvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 6.3,
+          "h": 1.6,
+          "text": "7"
+        },
+        {
+          "id": "e_0g5tz8pnmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 4,
+          "x2": 6,
+          "y2": 4
+        },
+        {
+          "id": "e_5fhvb66mmvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 3.3,
+          "h": 1.6,
+          "text": "8"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-ntc",
+      "name": "NTC thermistor",
+      "prefix": "TH",
+      "abbreviation": "NTC",
+      "description": "Negative temperature coefficient thermistor",
+      "geometry": [
+        {
+          "id": "e_667p0racmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 6,
+          "y2": 6
+        },
+        {
+          "id": "e_6x5pfpg6mvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 3,
+          "x2": 18,
+          "y2": 9
+        },
+        {
+          "id": "e_r1fy9haymvb10med",
+          "type": "line",
+          "x1": 18,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_yafmj2kamvb10med",
+          "type": "line",
+          "x1": 4,
+          "y1": 0,
+          "x2": 20,
+          "y2": 12
+        },
+        {
+          "id": "e_wrx679bcmvb10med",
+          "type": "line",
+          "x1": 20,
+          "y1": 12,
+          "x2": 23,
+          "y2": 12
+        },
+        {
+          "id": "e_7ex1pmqfmvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 17,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_eu2aokgymvb10med",
+          "type": "text",
+          "x": 8,
+          "y": 12,
+          "h": 1.6,
+          "text": "-t"
+        },
+        {
+          "id": "e_g9ik0ex3mvb10med",
+          "type": "text",
+          "x": 5,
+          "y": -5,
+          "h": 2,
+          "text": "[[VALUE]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-resistor",
+      "name": "Resistor",
+      "prefix": "R",
+      "abbreviation": "R",
+      "description": "Resistor",
+      "geometry": [
+        {
+          "id": "e_vneojrtgmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 6,
+          "y2": 6
+        },
+        {
+          "id": "e_jx0bhu5omvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 3,
+          "x2": 18,
+          "y2": 9
+        },
+        {
+          "id": "e_9umyo10mmvb10med",
+          "type": "line",
+          "x1": 18,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_wjni10bfmvb10med",
+          "type": "text",
+          "x": 6,
+          "y": 14,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_kqm7cjp5mvb10med",
+          "type": "text",
+          "x": 6,
+          "y": -3,
+          "h": 2,
+          "text": "[[VALUE]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-fuse",
+      "name": "Fuse",
+      "prefix": "F",
+      "abbreviation": "F",
+      "description": "Fuse",
+      "geometry": [
+        {
+          "id": "e_cr3t79d6mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        },
+        {
+          "id": "e_2tl64ohrmvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 3,
+          "x2": 18,
+          "y2": 9
+        },
+        {
+          "id": "e_s9qo81uymvb10med",
+          "type": "text",
+          "x": 6,
+          "y": 14,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_9cnc6cg2mvb10med",
+          "type": "text",
+          "x": 6,
+          "y": -3,
+          "h": 2,
+          "text": "[[VALUE]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-terminal",
+      "name": "Terminal",
+      "prefix": "X",
+      "abbreviation": "TB",
+      "description": "Terminal",
+      "geometry": [
+        {
+          "id": "e_7vul23e9mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 5,
+          "x2": 8,
+          "y2": 5
+        },
+        {
+          "id": "e_uazindr4mvb10med",
+          "type": "circle",
+          "x": 10,
+          "y": 5,
+          "r": 2
+        },
+        {
+          "id": "e_d0vbigkbmvb10med",
+          "type": "line",
+          "x1": 12,
+          "y1": 5,
+          "x2": 20,
+          "y2": 5
+        },
+        {
+          "id": "e_bv2sghw1mvb10med",
+          "type": "text",
+          "x": 6,
+          "y": 12,
+          "h": 2.4,
+          "text": "[[REF]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-earth",
+      "name": "Protective earth",
+      "prefix": "PE",
+      "abbreviation": "PE",
+      "description": "Protective earth",
+      "geometry": [
+        {
+          "id": "e_n8ttcmylmvb10med",
+          "type": "line",
+          "x1": 10,
+          "y1": 7,
+          "x2": 10,
+          "y2": 18
+        },
+        {
+          "id": "e_bp2owkszmvb10med",
+          "type": "line",
+          "x1": 3,
+          "y1": 7,
+          "x2": 17,
+          "y2": 7
+        },
+        {
+          "id": "e_ux32v4ltmvb10med",
+          "type": "line",
+          "x1": 5,
+          "y1": 4,
+          "x2": 15,
+          "y2": 4
+        },
+        {
+          "id": "e_oig2wwwjmvb10med",
+          "type": "line",
+          "x1": 8,
+          "y1": 1,
+          "x2": 12,
+          "y2": 1
+        },
+        {
+          "id": "e_tuxh1yphmvb10med",
+          "type": "text",
+          "x": 5,
+          "y": 21,
+          "h": 2.4,
+          "text": "[[REF]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-motor",
+      "name": "Motor - generic",
+      "prefix": "M",
+      "abbreviation": "M",
+      "description": "Motor",
+      "geometry": [
+        {
+          "id": "e_ep9rx1rxmvb10med",
+          "type": "circle",
+          "x": 12,
+          "y": 12,
+          "r": 9
+        },
+        {
+          "id": "e_px2l9pcumvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 12,
+          "x2": 3,
+          "y2": 12
+        },
+        {
+          "id": "e_hcgt1zdsmvb10med",
+          "type": "line",
+          "x1": 21,
+          "y1": 12,
+          "x2": 24,
+          "y2": 12
+        },
+        {
+          "id": "e_kjvpca8mmvb10med",
+          "type": "text",
+          "x": 9,
+          "y": 9,
+          "h": 3,
+          "text": "M"
+        },
+        {
+          "id": "e_sxtczilfmvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 26,
+          "h": 2.4,
+          "text": "[[REF]]"
+        }
+      ],
+      "builtin": true
+    },
+    {
+      "id": "builtin-connector",
+      "name": "Connector - generic 4-pin",
+      "prefix": "J",
+      "abbreviation": "J",
+      "description": "Connector (generic, verify pinout)",
+      "geometry": [
+        {
+          "id": "e_0893aj9xmvb10med",
+          "type": "rect",
+          "x1": 6,
+          "y1": 0,
+          "x2": 19,
+          "y2": 25
+        },
+        {
+          "id": "e_vmladnfqmvb10med",
+          "type": "text",
+          "x": 7,
+          "y": 29,
+          "h": 2.4,
+          "text": "[[REF]]"
+        },
+        {
+          "id": "e_w0v86dfhmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 20,
+          "x2": 8,
+          "y2": 20
+        },
+        {
+          "id": "e_nsng9f4amvb10med",
+          "type": "circle",
+          "x": 9,
+          "y": 20,
+          "r": 1
+        },
+        {
+          "id": "e_s8epimfnmvb10med",
+          "type": "text",
+          "x": 12,
+          "y": 19.3,
+          "h": 1.6,
+          "text": "1"
+        },
+        {
+          "id": "e_95473td1mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 15,
+          "x2": 8,
+          "y2": 15
+        },
+        {
+          "id": "e_roee3nb6mvb10med",
+          "type": "circle",
+          "x": 9,
+          "y": 15,
+          "r": 1
+        },
+        {
+          "id": "e_yug1kgfimvb10med",
+          "type": "text",
+          "x": 12,
+          "y": 14.3,
+          "h": 1.6,
+          "text": "2"
+        },
+        {
+          "id": "e_xcw99xg9mvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 10,
+          "x2": 8,
+          "y2": 10
+        },
+        {
+          "id": "e_nzwx9zjnmvb10med",
+          "type": "circle",
+          "x": 9,
+          "y": 10,
+          "r": 1
+        },
+        {
+          "id": "e_7bm2n9xumvb10med",
+          "type": "text",
+          "x": 12,
+          "y": 9.3,
+          "h": 1.6,
+          "text": "3"
+        },
+        {
+          "id": "e_29qkz2bhmvb10med",
+          "type": "line",
+          "x1": 0,
+          "y1": 5,
+          "x2": 8,
+          "y2": 5
+        },
+        {
+          "id": "e_y8y04x4nmvb10med",
+          "type": "circle",
+          "x": 9,
+          "y": 5,
+          "r": 1
+        },
+        {
+          "id": "e_fxkknvsgmvb10med",
+          "type": "text",
+          "x": 12,
+          "y": 4.3,
+          "h": 1.6,
+          "text": "4"
+        }
+      ],
+      "builtin": true
+    }
+  ],
+  "editor": {
+    "grid": true,
+    "snap": true,
+    "step": 1,
+    "gridStyle": "lines"
+  },
+  "pages": [
+    {
+      "id": "e_mg3yh8c5mvb10mec",
+      "frame": true,
+      "title": "UNTITLED",
+      "number": "DWG-001",
+      "revision": "A",
+      "productionStartDate": "",
+      "productionEndDate": "",
+      "model": "",
+      "drawnBy": "",
+      "checked": "",
+      "scale": "NTS",
+      "entities": [
+        {
+          "id": "e_70evmytdmvb10mec",
+          "type": "group",
+          "name": "Group",
+          "entities": [
+            {
+              "id": "e_uy5uk4xgmvb10mec",
+              "type": "group",
+              "name": "Group",
+              "entities": [
+                {
+                  "id": "e_8hiqvs50mvb10mec",
+                  "type": "line",
+                  "x1": 35,
+                  "y1": 185,
+                  "x2": 75,
+                  "y2": 185
+                },
+                {
+                  "id": "e_db6tb43wmvb10mec",
+                  "type": "rect",
+                  "x1": 75,
+                  "y1": 165,
+                  "x2": 135,
+                  "y2": 205
+                }
+              ]
+            },
+            {
+              "id": "e_r6uwtu1emvb10mec",
+              "type": "circle",
+              "x": 110,
+              "y": 180,
+              "r": 8
+            }
+          ]
+        },
+        {
+          "id": "e_e7zlxvnbmvb10mec",
+          "type": "group",
+          "name": "Group",
+          "entities": [
+            {
+              "id": "e_xi30ngmwmvb10mec",
+              "type": "group",
+              "name": "Group",
+              "entities": [
+                {
+                  "id": "e_rggehnkjmvb10mec",
+                  "type": "line",
+                  "x1": 37,
+                  "y1": 187,
+                  "x2": 77,
+                  "y2": 187
+                },
+                {
+                  "id": "e_11mtspq4mvb10mec",
+                  "type": "rect",
+                  "x1": 77,
+                  "y1": 167,
+                  "x2": 137,
+                  "y2": 207
+                }
+              ]
+            },
+            {
+              "id": "e_fygx48jamvb10mec",
+              "type": "circle",
+              "x": 112,
+              "y": 182,
+              "r": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

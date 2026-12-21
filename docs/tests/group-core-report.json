@@ -1,0 +1,26 @@
+{
+  "passed": 21,
+  "checks": [
+    "A group retains editable original members, not a flattened second copy",
+    "Group move shifts every member exactly",
+    "Group resize uses one shared anchor and changes text height",
+    "Nonuniform resizing is rejected for text-containing groups",
+    "Line and polygon-only groups allow independent width and height",
+    "Nested groups retain membership after resizing and roundtrip",
+    "Duplication recursively assigns fresh group and member IDs",
+    "Malformed and overly deep groups are rejected without recursion failure",
+    "Live legends find library parts inside groups",
+    "Automatic reference numbering finds grouped parts",
+    "Symbol and live legend inside a group do not lose their object types",
+    "Imported arc, polyline, fill, and text properties survive JSON",
+    "Curves, fills and aligned text move/scale with the group",
+    "Literal imported variable-looking text is not substituted in exports",
+    "Flattening a group for export preserves all member geometry",
+    "Long imported CAD text is not silently truncated on DXF export",
+    "CAD import defaults to one persistent group",
+    "Distinct block insertions with the same name become distinct subgroups",
+    "Flat import remains an explicit opt-out",
+    "Import units still control scale and source-relative separation",
+    "Old v3 flat-import projects open without loss of shapes"
+  ]
+}

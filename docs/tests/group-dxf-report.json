@@ -1,0 +1,69 @@
+[
+  {
+    "file": "features.dxf",
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "sheet_count": 2,
+    "entity_types": [
+      "CIRCLE",
+      "LINE",
+      "TEXT"
+    ],
+    "model_entities": 197,
+    "locked_1_to_1_viewports": true
+  },
+  {
+    "file": "core-fixture.dxf",
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "sheet_count": 2,
+    "entity_types": [
+      "LINE",
+      "TEXT"
+    ],
+    "model_entities": 108,
+    "locked_1_to_1_viewports": true
+  },
+  {
+    "file": "group-curves.dxf",
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "sheet_count": 1,
+    "entity_types": [
+      "ARC",
+      "HATCH",
+      "LINE",
+      "LWPOLYLINE",
+      "TEXT"
+    ],
+    "model_entities": 8,
+    "locked_1_to_1_viewports": true
+  },
+  {
+    "file": "group-import.dxf",
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "sheet_count": 1,
+    "entity_types": [
+      "CIRCLE",
+      "LINE"
+    ],
+    "model_entities": 9,
+    "locked_1_to_1_viewports": true
+  },
+  {
+    "file": "import-group-edited.dxf",
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "sheet_count": 1,
+    "entity_types": [
+      "ARC",
+      "HATCH",
+      "LINE",
+      "LWPOLYLINE",
+      "TEXT"
+    ],
+    "model_entities": 12,
+    "locked_1_to_1_viewports": true
+  }
+]

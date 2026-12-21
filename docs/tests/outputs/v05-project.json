@@ -1,0 +1,417 @@
+{
+  "format": "DraftSightPageBuilder",
+  "version": 5,
+  "units": "mm",
+  "coordinateSystem": "cad-y-up",
+  "paper": {
+    "preset": "letter",
+    "orientation": "portrait",
+    "width": 215.9,
+    "height": 279.4
+  },
+  "gap": 10,
+  "margin": 8,
+  "titleBlock": {
+    "enabled": true,
+    "width": 145,
+    "height": 40,
+    "entities": [
+      {
+        "id": "e_9u1ae2bemvfks17z",
+        "type": "rect",
+        "x1": 0,
+        "y1": 0,
+        "x2": 145,
+        "y2": 40
+      },
+      {
+        "id": "e_1bmbbhyjmvfks17z",
+        "type": "line",
+        "x1": 0,
+        "y1": 28,
+        "x2": 145,
+        "y2": 28
+      },
+      {
+        "id": "e_7s21ggq3mvfks17z",
+        "type": "line",
+        "x1": 0,
+        "y1": 15.5,
+        "x2": 145,
+        "y2": 15.5
+      },
+      {
+        "id": "e_loq4f8djmvfks17z",
+        "type": "line",
+        "x1": 0,
+        "y1": 8,
+        "x2": 145,
+        "y2": 8
+      },
+      {
+        "id": "e_4zc8z817mvfks17z",
+        "type": "line",
+        "x1": 55,
+        "y1": 0,
+        "x2": 55,
+        "y2": 40
+      },
+      {
+        "id": "e_qfulojkemvfks17z",
+        "type": "line",
+        "x1": 120,
+        "y1": 8,
+        "x2": 120,
+        "y2": 15.5
+      },
+      {
+        "id": "e_1vivlrxcmvfks17z",
+        "type": "line",
+        "x1": 110,
+        "y1": 0,
+        "x2": 110,
+        "y2": 8
+      },
+      {
+        "id": "e_qjpegru2mvfks17z",
+        "type": "text",
+        "x": 1.5,
+        "y": 37.5,
+        "h": 1.8,
+        "text": "PRODUCTION START DATE"
+      },
+      {
+        "id": "e_8l079lx4mvfks17z",
+        "type": "text",
+        "x": 2,
+        "y": 31.5,
+        "h": 3,
+        "text": "{PRODUCTION_START_DATE}"
+      },
+      {
+        "id": "e_94etlj9zmvfks17z",
+        "type": "text",
+        "x": 56.5,
+        "y": 37.5,
+        "h": 1.8,
+        "text": "TITLE"
+      },
+      {
+        "id": "e_ebqtpaqgmvfks17z",
+        "type": "text",
+        "x": 78,
+        "y": 31.5,
+        "h": 4,
+        "text": "{TITLE}"
+      },
+      {
+        "id": "e_71k59qoimvfks17z",
+        "type": "text",
+        "x": 1.5,
+        "y": 25.5,
+        "h": 1.8,
+        "text": "PRODUCTION END DATE"
+      },
+      {
+        "id": "e_bud6q47jmvfks17z",
+        "type": "text",
+        "x": 2,
+        "y": 19,
+        "h": 3,
+        "text": "{PRODUCTION_END_DATE}"
+      },
+      {
+        "id": "e_rb1rvjakmvfks17z",
+        "type": "text",
+        "x": 56.5,
+        "y": 25.5,
+        "h": 1.8,
+        "text": "MODEL"
+      },
+      {
+        "id": "e_j7fre1jcmvfks17z",
+        "type": "text",
+        "x": 74,
+        "y": 19,
+        "h": 4,
+        "text": "{MODEL}"
+      },
+      {
+        "id": "e_mjsz9nfamvfks17z",
+        "type": "text",
+        "x": 1.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "DRAWN BY"
+      },
+      {
+        "id": "e_m54c9oanmvfks17z",
+        "type": "text",
+        "x": 2,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{DRAWN_BY}"
+      },
+      {
+        "id": "e_kbvrybdhmvfks17z",
+        "type": "text",
+        "x": 56.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "DWG NUMBER"
+      },
+      {
+        "id": "e_oq8x953imvfks17z",
+        "type": "text",
+        "x": 84,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{DRAWING_NUMBER}"
+      },
+      {
+        "id": "e_5fu1umjgmvfks17z",
+        "type": "text",
+        "x": 121.5,
+        "y": 13.1,
+        "h": 1.8,
+        "text": "REV"
+      },
+      {
+        "id": "e_6xqpi0oimvfks17z",
+        "type": "text",
+        "x": 130,
+        "y": 9.3,
+        "h": 2.8,
+        "text": "{REVISION}"
+      },
+      {
+        "id": "e_eyuatjuimvfks17z",
+        "type": "text",
+        "x": 1.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "CHECKED"
+      },
+      {
+        "id": "e_7vfki2u4mvfks17z",
+        "type": "text",
+        "x": 2,
+        "y": 1.6,
+        "h": 2.8,
+        "text": "{CHECKED}"
+      },
+      {
+        "id": "e_p3auavcimvfks17z",
+        "type": "text",
+        "x": 56.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "SCALE"
+      },
+      {
+        "id": "e_2n9wqwscmvfks17z",
+        "type": "text",
+        "x": 77,
+        "y": 1.6,
+        "h": 3,
+        "text": "{SCALE}"
+      },
+      {
+        "id": "e_7yfko60imvfks17z",
+        "type": "text",
+        "x": 111.5,
+        "y": 5.6,
+        "h": 1.8,
+        "text": "SHEET"
+      },
+      {
+        "id": "e_e0t4yu26mvfks17z",
+        "type": "text",
+        "x": 118,
+        "y": 1.6,
+        "h": 3,
+        "text": "{PAGE} OF {PAGECOUNT}"
+      }
+    ]
+  },
+  "customLibrary": [
+    {
+      "id": "std-no",
+      "name": "NO CONTACT OVERRIDE",
+      "prefix": "K",
+      "abbreviation": "NO",
+      "description": "Normally open contact",
+      "geometry": [
+        {
+          "id": "e_0c1iby5xmvfks1pd",
+          "type": "line",
+          "x1": 0,
+          "y1": 6,
+          "x2": 8,
+          "y2": 6
+        },
+        {
+          "id": "e_2hwev420mvfks1pd",
+          "type": "line",
+          "x1": 8,
+          "y1": 2,
+          "x2": 8,
+          "y2": 10
+        },
+        {
+          "id": "e_u9hnkzfbmvfks1pd",
+          "type": "line",
+          "x1": 14,
+          "y1": 2,
+          "x2": 14,
+          "y2": 10
+        },
+        {
+          "id": "e_b2ejgparmvfks1pd",
+          "type": "line",
+          "x1": 14,
+          "y1": 6,
+          "x2": 24,
+          "y2": 6
+        }
+      ],
+      "builtin": false
+    }
+  ],
+  "editor": {
+    "grid": true,
+    "snap": true,
+    "step": 1,
+    "gridStyle": "lines"
+  },
+  "pages": [
+    {
+      "id": "e_b79l8jm3mvfks17z",
+      "frame": true,
+      "title": "UNTITLED",
+      "number": "DWG-001",
+      "revision": "A",
+      "productionStartDate": "",
+      "productionEndDate": "",
+      "model": "",
+      "drawnBy": "",
+      "checked": "",
+      "scale": "NTS",
+      "entities": [
+        {
+          "id": "e_rhgexehbmvfks1ll",
+          "type": "symbol",
+          "x": 60,
+          "y": 170,
+          "scale": 1,
+          "rotation": 0,
+          "name": "Ethernet port",
+          "libraryId": "std-ethernet",
+          "prefix": "J",
+          "ref": "",
+          "value": "",
+          "abbreviation": "ETH",
+          "description": "Ethernet port face symbol (no pin numbers)",
+          "geometry": [
+            {
+              "id": "e_g6neol5smvfks1kl",
+              "type": "rect",
+              "x1": 0,
+              "y1": 0,
+              "x2": 33,
+              "y2": 22
+            },
+            {
+              "id": "e_3d522v7ymvfks1kl",
+              "type": "line",
+              "x1": 12,
+              "y1": 0,
+              "x2": 12,
+              "y2": 6
+            },
+            {
+              "id": "e_6pth6tyomvfks1kl",
+              "type": "line",
+              "x1": 12,
+              "y1": 6,
+              "x2": 21,
+              "y2": 6
+            },
+            {
+              "id": "e_a4ihuv73mvfks1kl",
+              "type": "line",
+              "x1": 21,
+              "y1": 6,
+              "x2": 21,
+              "y2": 0
+            },
+            {
+              "id": "e_xsrjjre3mvfks1kl",
+              "type": "line",
+              "x1": 6,
+              "y1": 14,
+              "x2": 6,
+              "y2": 20
+            },
+            {
+              "id": "e_wfbfg7clmvfks1kl",
+              "type": "line",
+              "x1": 9,
+              "y1": 14,
+              "x2": 9,
+              "y2": 20
+            },
+            {
+              "id": "e_k0zy0q1wmvfks1kl",
+              "type": "line",
+              "x1": 12,
+              "y1": 14,
+              "x2": 12,
+              "y2": 20
+            },
+            {
+              "id": "e_nf5lgo9pmvfks1kl",
+              "type": "line",
+              "x1": 15,
+              "y1": 14,
+              "x2": 15,
+              "y2": 20
+            },
+            {
+              "id": "e_dd663iavmvfks1kl",
+              "type": "line",
+              "x1": 18,
+              "y1": 14,
+              "x2": 18,
+              "y2": 20
+            },
+            {
+              "id": "e_4vhrshd9mvfks1kl",
+              "type": "line",
+              "x1": 21,
+              "y1": 14,
+              "x2": 21,
+              "y2": 20
+            },
+            {
+              "id": "e_oei9039lmvfks1kl",
+              "type": "line",
+              "x1": 24,
+              "y1": 14,
+              "x2": 24,
+              "y2": 20
+            },
+            {
+              "id": "e_86p1024tmvfks1kl",
+              "type": "line",
+              "x1": 27,
+              "y1": 14,
+              "x2": 27,
+              "y2": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

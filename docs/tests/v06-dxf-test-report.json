@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "three-page DXF opens without repair",
+    "three-page DXF has Model plus three Sheet layouts",
+    "Page-1 contains linked model viewport",
+    "Page-2 contains linked model viewport",
+    "Page-3 contains linked model viewport",
+    "Hubble layer is present in export",
+    "Hubble layer remains OFF in export",
+    "hidden Hubble geometry is preserved in Model",
+    "entity-level hidden flag survives when present"
+  ],
+  "count": 9,
+  "status": "pass"
+}

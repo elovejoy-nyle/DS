@@ -1,0 +1,24 @@
+{
+  "checks_passed": 19,
+  "checks": [
+    "Portrait size, gap, and all requested title labels preserved",
+    "Legend input supports hyphen, equals, tabs, and blank lines",
+    "Legend duplicate entries deduplicate without silent conflicting definitions",
+    "Malformed legend input rejected",
+    "Live page legend deduplicates by abbreviation",
+    "Live project legend includes both pages",
+    "Manual rows override live abbreviation meanings",
+    "Live legend is recalculated on removal",
+    "Legend wraps long translations within its geometry width",
+    "Symbol expands as primitives but remains one source entity",
+    "Part scale and rotation preserve labels and geometry",
+    "Nonuniform resize rejects part distortion",
+    "Numeric resize around nonzero anchor",
+    "Automatic references check every page",
+    "Project roundtrip preserves legend, library, symbols, custom title fields",
+    "Library rejects unknown primitive and invalid coordinates",
+    "Stable grid-independent DXF output",
+    "Unicode and XML text are escaped in exports",
+    "LISP export preserves rotation"
+  ]
+}

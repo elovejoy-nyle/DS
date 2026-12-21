@@ -1,0 +1,74 @@
+{
+  "header": {
+    "INSUNITS": 4
+  },
+  "tables": {
+    "BLOCK_RECORD": {
+      "entries": [
+        {
+          "name": "SENSOR",
+          "basePoint": {
+            "x": 0,
+            "y": 0
+          },
+          "entities": [
+            {
+              "type": "LINE",
+              "startPoint": {
+                "x": 0,
+                "y": 0
+              },
+              "endPoint": {
+                "x": 20,
+                "y": 0
+              }
+            },
+            {
+              "type": "CIRCLE",
+              "center": {
+                "x": 10,
+                "y": 10
+              },
+              "radius": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "entities": [
+    {
+      "type": "INSERT",
+      "name": "SENSOR",
+      "insertionPoint": {
+        "x": 10,
+        "y": 10
+      },
+      "xScale": 1,
+      "yScale": 1,
+      "attribs": []
+    },
+    {
+      "type": "INSERT",
+      "name": "SENSOR",
+      "insertionPoint": {
+        "x": 60,
+        "y": 10
+      },
+      "xScale": 1,
+      "yScale": 1,
+      "attribs": []
+    },
+    {
+      "type": "LINE",
+      "startPoint": {
+        "x": 0,
+        "y": 40
+      },
+      "endPoint": {
+        "x": 100,
+        "y": 40
+      }
+    }
+  ]
+}

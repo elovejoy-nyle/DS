@@ -1,59 +1,81 @@
-# DraftSight Page Builder
+# DraftSight Page Builder 0.6
 
-A static browser app for building multi-page CAD/schematic layouts without needing DraftSight while you design the page structure.
+Open **PageBuilder.html** for the self-contained browser app.
 
-## Run it
+The goal is not to replace DraftSight. Page Builder is a fast schematic repair/drafting tool: open or build a drawing, fix common geometry/page/title-block problems, then export a text DXF for DraftSight.
 
-Open `index.html` in a modern browser.
+## New in 0.6: repair-oriented CAD import
 
-No web server, package manager, build system, or external JavaScript library is required.
+The importer now retains source layer metadata instead of flattening everything into visible geometry.
 
-## Current features
+- Off/frozen source layers remain in the project and DXF export.
+- Hidden source layers are hidden in the editor by default.
+- **Imported source layers** lists the source layer state; **Show hidden / off / frozen source layers** reveals retained hidden geometry for inspection.
+- Imported entity-level invisibility is retained.
+- The browser renderer uses screen-aware strokes so wires remain visible when an imported Model has very large coordinates.
 
-- Letter, Legal, A4, or custom paper size
-- Portrait / landscape
-- Configurable 10 mm (or any) gap between pages in Model
-- Add/delete pages
-- Page title, drawing number, revision
-- Automatic `Sheet X of N`
-- Side-by-side Model preview
-- Simple Model drawing tools: line, rectangle, text
-- Simple title-block designer: line, rectangle, text, variables
-- Variables:
-  - `{TITLE}`
-  - `{DRAWING_NUMBER}`
-  - `{REVISION}`
-  - `{PAGE}`
-  - `{PAGECOUNT}`
-- Save/load project as plain JSON
-- Export SVG preview
-- Export plain-text ASCII DXF with complete Model geometry
-- Export generated AutoLISP that reconstructs the Model pages and creates corresponding Sheet tabs in DraftSight
+### Reconstructing pages from existing drawings
 
-## Important limitation in this first version
+Import now attempts to turn a multi-page Model into physical Page Builder pages instead of one enormous Sheet.
 
-The generated AutoLISP creates:
-1. all complete page geometry in Model, side-by-side
-2. the matching DraftSight Sheet tabs
+Page reconstruction modes:
 
-It does **not yet automatically create/configure the live Sheet viewports** that look at each Model page.
+1. **Automatic: Sheets, then Model borders** - use usable Sheet viewport windows first; if they are unavailable, detect repeated large Model page borders.
+2. **Existing Sheet viewports only**.
+3. **Repeated Model page borders only**.
+4. **Keep entire Model as one page** - fallback/manual investigation mode.
 
-That is intentionally left as the next DraftSight-tested step because DraftSight's viewport command/state behavior needs to be verified on the actual licensed installation before generating destructive automation.
+Recovered pages are normalized to a common Letter, Legal, A4, or custom paper size where that can be inferred. Model pages export side-by-side with the configured 10 mm gap, and each exported Sheet viewport points at its corresponding Model page.
 
-The browser-side project structure is already set up for it: each page has an exact Model-space rectangle, so a future generated viewport can target that rectangle deterministically.
+This is intentionally heuristic for legacy drawings. Always review the import preview before accepting it. Hidden source geometry is preserved; unsupported or simplified entities are listed in the import report.
 
-## Geometry convention
+## Inkscape-style transforms
 
-Page `i` starts at:
+Selection behavior is now closer to Inkscape:
 
-`X = i * (paperWidth + gap)`
+- Click an object: move/resize mode.
+- Click the already-selected object again: rotate mode.
+- Click again: return to resize mode.
+- Blue square handles resize; blue circular handles rotate.
+- Rotation snaps in 90-degree increments for schematic work.
+- **Rotate selection 90 deg** works on parts, imported groups, normal groups, primitives, and multi-selections.
+- Shift-click and box selection can be rotated/resized/moved together.
+- Live legends must be exploded before rotation because their generated layout is not rotation-aware.
 
-where the first page uses index 0.
+## Parts library
 
-For US Letter landscape with a 10 mm gap:
+The master/default symbol definitions live in:
 
-- Page 1: X = 0.0 to 279.4 mm
-- Page 2: X = 289.4 to 568.8 mm
-- Page 3: X = 578.8 to 858.2 mm
+```text
+parts-library.json
+```
 
-All page-local drawing entities are stored relative to their page's origin.
+Edit that file to change the default Ethernet port, contactor, NTC, motor, etc. Default parts are generic geometry and do not contain automatic `K1`, `J1`, or `M1` labels; add drawing-specific labels with the normal Text tool.
+
+`parts-library.js` is generated. Do not edit it directly. Rebuild after editing the master JSON:
+
+```text
+python build.py
+```
+
+On Windows use `rebuild.bat`; on Linux/macOS use `./rebuild.sh` or `python3 build.py`.
+
+Projects save only custom parts/overrides. Same-ID custom parts replace the master definition rather than creating a duplicate effective symbol.
+
+## Files
+
+- `PageBuilder.html` - portable single-file application.
+- `index.html`, `app.js`, `core.js`, `cad-import.js`, `import-ui.js`, `styles.css` - split source.
+- `parts-library.json` - human-editable master symbols.
+- `parts-library.js` - generated browser wrapper.
+- `build.py` - rebuilds generated library wrapper and portable HTML.
+
+## DWG note
+
+ASCII DXF import is local/offline. Direct DWG import uses the browser DWG decoder path and is still experimental. The application shows a preview and import report before replacing the open project.
+
+For a troublesome DWG, use **Save decoder diagnostic JSON** from the import dialog so the source entity/layer structure can be inspected without guessing.
+
+## Tests
+
+See `TEST-REPORT.md` for the v0.6 core, browser, DXF-structure, and legacy-page-reconstruction checks.

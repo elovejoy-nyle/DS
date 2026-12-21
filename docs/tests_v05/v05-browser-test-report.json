@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "standalone app starts with no page errors",
+    "new project is version 5 with custom-only library field",
+    "parts UI shows 12 effective defaults",
+    "master source is explicit in UI",
+    "placed default part has no automatic K1/J1-style reference",
+    "library merge stores one project override",
+    "same-ID override replaces without duplicate",
+    "saved project contains customLibrary only",
+    "revert removes override and restores master default"
+  ],
+  "count": 9
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="235.9mm" height="299.4mm" viewBox="0 -299.4 235.9 299.4">
+<title>Page Builder - model pages</title>
+<rect x="0" y="-299.4" width="235.9" height="299.4" fill="white" stroke="none"/>
+<rect x="0" y="-299.4" width="235.9" height="299.4" fill="none" stroke="#9ca3af" stroke-width="0.3"/>
+<line x1="10" y1="-10" x2="333.85" y2="-10" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="333.85" y1="-10" x2="333.85" y2="-429.1" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="333.85" y1="-429.1" x2="10" y2="-429.1" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="10" y1="-429.1" x2="10" y2="-10" stroke="#1a2430" stroke-width="0.3"/>
+<path d="M 100 -235 A 15 15 0 0 0 85 -250" fill="none" fill-rule="evenodd" stroke="#b51f2b" stroke-width="0.3"/>
+<path d="M 100 -235 L 115 -250 L 130 -235" fill="none" fill-rule="evenodd" stroke="#1a2430" stroke-width="0.3"/>
+<path d="M 145 -205 L 152.5 -220 L 160 -205 Z" fill="#1a2430" fill-rule="evenodd" stroke="#1a2430" stroke-width="0"/>
+<text transform="translate(77.5 -272.5) rotate(-90) scale(1.2 1)" x="0" y="2.25" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.3" fill="#1a2430">{TITLE}</text>
+</svg>

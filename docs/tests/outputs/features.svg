@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="441.8mm" height="279.4mm" viewBox="0 -279.4 441.8 279.4">
+<title>Page Builder - model pages</title>
+<rect x="0" y="-279.4" width="215.9" height="279.4" fill="white" stroke="none"/>
+<rect x="225.9" y="-279.4" width="215.9" height="279.4" fill="white" stroke="none"/>
+<rect x="0" y="-279.4" width="215.9" height="279.4" fill="none" stroke="#9ca3af" stroke-width="0.3"/>
+<rect x="8" y="-271.4" width="199.9" height="263.4" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(18 -247) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">Reusable symbols</text>
+<text transform="translate(18 -237) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">Drafting examples - not a connected circuit</text>
+<line x1="20" y1="-200" x2="28" y2="-200" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="28" y1="-196" x2="28" y2="-204" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="34" y1="-196" x2="34" y2="-204" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="34" y1="-200" x2="44" y2="-200" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(27 -208) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">K1</text>
+<line x1="73" y1="-202" x2="81" y2="-202" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="81" y1="-198" x2="81" y2="-206" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="87" y1="-198" x2="87" y2="-206" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="87" y1="-202" x2="97" y2="-202" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="78" y1="-196" x2="90" y2="-208" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(80 -210) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">K2</text>
+<line x1="128" y1="-206.5" x2="134" y2="-206.5" stroke="#1a2430" stroke-width="0.3"/>
+<rect x="134" y="-211.5" width="12" height="10" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="146" y1="-206.5" x2="152" y2="-206.5" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(134 -215.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">K3</text>
+<text transform="translate(128 -210.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">A1</text>
+<text transform="translate(148 -210.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">A2</text>
+<text transform="translate(134 -196.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.8" fill="#1a2430"></text>
+<text transform="translate(23.6 -174) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">K4</text>
+<line x1="20.6" y1="-144" x2="20.6" y2="-152" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="20.6" cy="-152" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="20.6" y1="-152" x2="24.6" y2="-162" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="20.6" y1="-164" x2="20.6" y2="-171" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="20.6" cy="-164" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="32.6" y1="-144" x2="32.6" y2="-152" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="32.6" cy="-152" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="32.6" y1="-152" x2="36.6" y2="-162" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="32.6" y1="-164" x2="32.6" y2="-171" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="32.6" cy="-164" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="44.6" y1="-144" x2="44.6" y2="-152" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="44.6" cy="-152" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="44.6" y1="-152" x2="48.6" y2="-162" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="44.6" y1="-164" x2="44.6" y2="-171" stroke="#1a2430" stroke-width="0.3"/>
+<circle cx="44.6" cy="-164" r="0.6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="24.6" y1="-159" x2="26.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="28.6" y1="-159" x2="30.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="32.6" y1="-159" x2="34.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="36.6" y1="-159" x2="38.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="40.6" y1="-159" x2="42.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="44.6" y1="-159" x2="46.6" y2="-159" stroke="#1a2430" stroke-width="0.3"/>
+<rect x="80" y="-173" width="22" height="33" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(84 -167) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.08" fill="#1a2430">ETH</text>
+<text transform="translate(81 -177) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">J1</text>
+<line x1="74" y1="-164" x2="80" y2="-164" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -163.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">1</text>
+<line x1="74" y1="-161" x2="80" y2="-161" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -160.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">2</text>
+<line x1="74" y1="-158" x2="80" y2="-158" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -157.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">3</text>
+<line x1="74" y1="-155" x2="80" y2="-155" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -154.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">4</text>
+<line x1="74" y1="-152" x2="80" y2="-152" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -151.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">5</text>
+<line x1="74" y1="-149" x2="80" y2="-149" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -148.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">6</text>
+<line x1="74" y1="-146" x2="80" y2="-146" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -145.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">7</text>
+<line x1="74" y1="-143" x2="80" y2="-143" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(82 -142.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">8</text>
+<line x1="134" y1="-161.5" x2="140" y2="-161.5" stroke="#1a2430" stroke-width="0.3"/>
+<rect x="140" y="-164.5" width="12" height="6" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="152" y1="-161.5" x2="158" y2="-161.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="138" y1="-155.5" x2="154" y2="-167.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="154" y1="-167.5" x2="157" y2="-167.5" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(141 -172.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">TH1</text>
+<text transform="translate(142 -167.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.24" fill="#1a2430">-t</text>
+<text transform="translate(139 -150.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.8" fill="#1a2430"></text>
+<rect x="18" y="-108.12" width="177" height="48.120000000000005" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(21 -101.88) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.536" fill="#1a2430">LEGEND</text>
+<line x1="21" y1="-100.08" x2="192" y2="-100.08" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(21 -97.44) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">1.</text>
+<text transform="translate(26 -97.44) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">COIL</text>
+<text transform="translate(39 -97.44) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -97.44) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Relay or contactor coil</text>
+<text transform="translate(21 -91.62) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">2.</text>
+<text transform="translate(26 -91.62) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">ETH</text>
+<text transform="translate(39 -91.62) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -91.62) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Ethernet port (generic connector, verify pinout)</text>
+<text transform="translate(21 -85.8) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">3.</text>
+<text transform="translate(26 -85.8) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">K</text>
+<text transform="translate(39 -85.8) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -85.8) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Three-pole normally open contactor (power contacts)</text>
+<text transform="translate(21 -79.98) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">4.</text>
+<text transform="translate(26 -79.98) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">NC</text>
+<text transform="translate(39 -79.98) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -79.98) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Normally closed contact</text>
+<text transform="translate(21 -74.16) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">5.</text>
+<text transform="translate(26 -74.16) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">NO</text>
+<text transform="translate(39 -74.16) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -74.16) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Normally open contact</text>
+<text transform="translate(21 -68.34) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">6.</text>
+<text transform="translate(26 -68.34) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">NTC</text>
+<text transform="translate(39 -68.34) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">-</text>
+<text transform="translate(42 -68.34) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.36" fill="#1a2430">Negative temperature coefficient thermistor</text>
+<rect x="62.9" y="-48" width="145" height="40" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="62.9" y1="-36" x2="207.9" y2="-36" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="62.9" y1="-23.5" x2="207.9" y2="-23.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="62.9" y1="-16" x2="207.9" y2="-16" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="117.9" y1="-8" x2="117.9" y2="-48" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="182.9" y1="-16" x2="182.9" y2="-23.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="172.9" y1="-8" x2="172.9" y2="-16" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(64.4 -45.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">PRODUCTION START DATE</text>
+<text transform="translate(64.9 -39.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430"></text>
+<text transform="translate(119.4 -45.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">TITLE</text>
+<text transform="translate(140.9 -39.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">SYMBOLS + LEGEND</text>
+<text transform="translate(64.4 -33.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">PRODUCTION END DATE</text>
+<text transform="translate(64.9 -27) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430"></text>
+<text transform="translate(119.4 -33.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">MODEL</text>
+<text transform="translate(136.9 -27) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">EDITOR TEST</text>
+<text transform="translate(64.4 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">DRAWN BY</text>
+<text transform="translate(64.9 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">SENS</text>
+<text transform="translate(119.4 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">DWG NUMBER</text>
+<text transform="translate(146.9 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">PB-DEMO</text>
+<text transform="translate(184.4 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">REV</text>
+<text transform="translate(192.9 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">A</text>
+<text transform="translate(64.4 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">CHECKED</text>
+<text transform="translate(64.9 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430"></text>
+<text transform="translate(119.4 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">SCALE</text>
+<text transform="translate(139.9 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430">NTS</text>
+<text transform="translate(174.4 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">SHEET</text>
+<text transform="translate(180.9 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430">1 OF 2</text>
+<rect x="225.9" y="-279.4" width="215.9" height="279.4" fill="none" stroke="#9ca3af" stroke-width="0.3"/>
+<rect x="233.9" y="-271.4" width="199.9" height="263.4" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(243.9 -247) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">Select, resize, and reuse</text>
+<text transform="translate(243.9 -235) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">Drag the blue handles. Exact sizes are in the sidebar.</text>
+<rect x="247.9" y="-208" width="49.99999999999997" height="40" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(247.9 -217) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">50 x 40 mm rectangle</text>
+<line x1="250.9" y1="-139" x2="350.9" y2="-139" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(250.9 -146) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">100 mm test line</text>
+<circle cx="368.9" cy="-187" r="15" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(343.9 -211) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">30 mm circle</text>
+<text transform="translate(247.9 -96) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">Box select or Shift-click, then Group (Ctrl+G).</text>
+<text transform="translate(247.9 -86) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.5" fill="#1a2430">Ungroup (Ctrl+Shift+G) edits the individual pieces.</text>
+<rect x="288.8" y="-48" width="145" height="40" fill="none" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="288.8" y1="-36" x2="433.8" y2="-36" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="288.8" y1="-23.5" x2="433.8" y2="-23.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="288.8" y1="-16" x2="433.8" y2="-16" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="343.8" y1="-8" x2="343.8" y2="-48" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="408.8" y1="-16" x2="408.8" y2="-23.5" stroke="#1a2430" stroke-width="0.3"/>
+<line x1="398.8" y1="-8" x2="398.8" y2="-16" stroke="#1a2430" stroke-width="0.3"/>
+<text transform="translate(290.3 -45.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">PRODUCTION START DATE</text>
+<text transform="translate(290.8 -39.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430"></text>
+<text transform="translate(345.3 -45.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">TITLE</text>
+<text transform="translate(366.8 -39.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">RESIZE + REUSE</text>
+<text transform="translate(290.3 -33.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">PRODUCTION END DATE</text>
+<text transform="translate(290.8 -27) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430"></text>
+<text transform="translate(345.3 -33.5) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">MODEL</text>
+<text transform="translate(362.8 -27) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="5.6" fill="#1a2430">EDITOR TEST</text>
+<text transform="translate(290.3 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">DRAWN BY</text>
+<text transform="translate(290.8 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">SENS</text>
+<text transform="translate(345.3 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">DWG NUMBER</text>
+<text transform="translate(372.8 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">PB-DEMO</text>
+<text transform="translate(410.3 -21.1) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">REV</text>
+<text transform="translate(418.8 -17.3) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430">A</text>
+<text transform="translate(290.3 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">CHECKED</text>
+<text transform="translate(290.8 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="3.92" fill="#1a2430"></text>
+<text transform="translate(345.3 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">SCALE</text>
+<text transform="translate(365.8 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430">NTS</text>
+<text transform="translate(400.3 -13.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="2.52" fill="#1a2430">SHEET</text>
+<text transform="translate(406.8 -9.6) rotate(0) scale(1 1)" x="0" y="0" text-anchor="start" font-family="Arial, sans-serif" font-size="4.2" fill="#1a2430">2 OF 2</text>
+</svg>

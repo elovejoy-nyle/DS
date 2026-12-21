@@ -1,0 +1,16 @@
+{
+  "passed": 9,
+  "checks": [
+    "Real corner drag resizes a group about the opposite corner",
+    "Escape discards a group corner-resize preview",
+    "Real multi-selection corner drag resizes independent objects together",
+    "Fit view includes off-page drawing content",
+    "Off-page group resize handles remain operable",
+    "A grouped imported curve/fill object can be saved to parts library",
+    "Template width editing works after grouping its members",
+    "A 2,000-member imported-style group moves without dropping members",
+    "No JavaScript errors in edge cases"
+  ],
+  "javascript_errors": [],
+  "large_group_move_elapsed_seconds": 0.534
+}
