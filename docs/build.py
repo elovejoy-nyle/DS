@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import re
 
 p=Path(__file__).resolve().parent
 library=json.loads((p/'parts-library.json').read_text(encoding='utf-8'))
@@ -19,7 +20,12 @@ source=source[:a]+'<script id="cad-import-adapter">\n'+(p/'cad-import.js').read_
 # Build the portable, single-file HTML from the synchronized source index.
 s=source.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+(p/'styles.css').read_text(encoding='utf-8')+'\n</style>')
 for f in ['parts-library.js','core.js','app.js','import-ui.js']:
-    s=s.replace('<script src="'+f+'"></script>','<script>\n'+(p/f).read_text(encoding='utf-8')+'\n</script>')
+    # index.html tags may carry a cache-busting ?v=... suffix; match with or without it.
+    tag=re.compile(r'<script src="'+re.escape(f)+r'(\?v=[^"]*)?"></script>')
+    if not tag.search(s):
+        raise SystemExit('index.html has no <script src="'+f+'"> tag to inline')
+    body=(p/f).read_text(encoding='utf-8')
+    s=tag.sub(lambda _:'<script>\n'+body+'\n</script>',s,count=1)
 (p/'PageBuilder.html').write_text(s,encoding='utf-8')
 print('Built',p/'parts-library.js')
 print('Built',p/'PageBuilder.html')
