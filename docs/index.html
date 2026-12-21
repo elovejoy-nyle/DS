@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DraftSight Page Builder</title>
-<link rel="stylesheet" href="styles.css?v=0.6.3">
+<!-- Same fonts as the Nyle HPC test map. Optional: offline, system fonts are used instead. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css?v=0.6.4">
 </head>
 <body>
 <header class="app-header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">PB</span><div><h1>DraftSight Page Builder <small>0.6</small></h1><p>Fast schematic repair: pages, layers, transforms, parts, and CAD import.</p></div></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">PB</span><div><h1>DraftSight <span class="dot">&middot;</span> Page Builder <small>0.6</small></h1><p>Fast schematic repair: pages, layers, transforms, parts, and CAD import.</p></div></div>
   <div class="header-actions">
     <button id="newBtn">New</button><button id="sampleBtn">Load sample</button>
     <button id="saveBtn">Save project</button><button id="loadBtn">Open project</button>
@@ -624,9 +628,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.6.3"></script>
-<script src="core.js?v=0.6.3"></script>
-<script src="app.js?v=0.6.3"></script>
-<script src="import-ui.js?v=0.6.3"></script>
+<script src="parts-library.js?v=0.6.4"></script>
+<script src="core.js?v=0.6.4"></script>
+<script src="app.js?v=0.6.4"></script>
+<script src="import-ui.js?v=0.6.4"></script>
 </body>
 </html>

@@ -41,6 +41,11 @@ python build.py
   whenever those files change.** GitHub Pages caches for ~10 minutes; without the bump, browsers
   mix a new `app.js` with an old `core.js` and the app fails to start. `build.py` accepts tags
   with or without `?v=`.
+- **Theme (Nyle red / blue / black / white):** UI colors are CSS variables in the `:root` block
+  at the top of `styles.css`; canvas colors are the `THEME` object near the top of `app.js`. Use
+  those, never new hex codes. Red = primary action and delete, blue = active/selected, black
+  header with a red underline (matches nyle.com and the HPC test map). Drawing ink comes from
+  `C.ink()` (CAD colors) and is not themed.
 - **CSS specificity:** `#inspector button{...}` overrides plain class or id selectors for
   buttons inside the selected-object panel; prefix with `#inspector` to win.
 - **Keep the DXF exporter dependency-free.** DraftSight opens DXF natively; DWG export is not
