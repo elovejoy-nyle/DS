@@ -7,7 +7,7 @@
  // Canvas colors (Nyle theme). Drawing ink itself comes from C.ink() / CAD colors.
  const THEME={select:'#1d5fae',selectFill:'#1d5fae18',grid:'#dcdee1',gridMajor:'#c3c6cb',gridDot:'#b4b8be',
   page:'#a6a8ad',pageActive:'#1d5fae',pageShadow:'#11121418',frame:'#55585d',label:'#4a4b50',tbOutline:'#a6a8ad',cut:'#cc2128'};
- const bundledDefaultLibrary=C.clone(window.PageBuilderDefaultLibrary||{format:'PageBuilderPartsLibrary',version:1,parts:[]});
+ let bundledDefaultLibrary=C.clone(window.PageBuilderDefaultLibrary||{format:'PageBuilderPartsLibrary',version:1,parts:[]});
  let project=C.newProject(), selectedPageId=project.pages[0].id;
  let mode='model',tool='select',selection=null,pending=null,pointer=null,moving=null,spaceDown=false,transformMode='resize';
  // Break tool: breaking = first point picked {target,entityId,q}; breakHover = what the mouse is over.
@@ -28,6 +28,54 @@
  const libraryItems=()=>C.mergedLibrary(project);
  const customPartById=id=>(project.customLibrary||[]).find(d=>d.id===id);
  const defaultPartById=id=>C.defaultLibrary().find(d=>d.id===id);
+ // --- Part designer -----------------------------------------------------------------
+ // Edits a draft of the official library (parts-library.json). The draft sits on
+ // project.partDesigner so undo covers it, is kept in its own browser key, is never written
+ // into project files, and survives New / Open project. Part geometry is shown offset by
+ // PART_PAD so there is room around it; the offset is removed again on download, so
+ // untouched parts keep their exact coordinates.
+ const DESIGNER_STORE='page-builder-part-designer',PART_PAD=20;
+ const partFields=d=>({id:d.id,name:d.name,prefix:d.prefix,abbreviation:d.abbreviation,description:d.description});
+ // validateLibrary gives shapes new ids; put the original ids back (same order) so a
+ // downloaded library only differs from the old file where parts really changed.
+ function keepIds(valid,src){if(Array.isArray(src)&&src.length===valid.length)valid.forEach((e,i)=>{const id=src[i]&&src[i].id;if(typeof id==='string'&&id)e.id=id.slice(0,80);});return valid;}
+ function newPartId(){const used=new Set(designer().parts.map(p=>p.id));let id;do{id='part-'+Math.random().toString(36).slice(2,8);}while(used.has(id));return id;}
+ function freshDesigner(){
+   const raw=((window.PageBuilderDefaultLibrary||{}).parts)||[];
+   const parts=C.defaultLibrary().map((d,i)=>({...partFields(d),geometry:keepIds(d.geometry,raw[i]&&raw[i].geometry).map(e=>C.moved(e,PART_PAD,PART_PAD))}));
+   return {parts,current:parts.length?parts[0].id:null,downloadedKey:null};
+ }
+ function designer(){if(!project.partDesigner)project.partDesigner=freshDesigner();return project.partDesigner;}
+ function designerPart(){const d=designer();return d.parts.find(p=>p.id===d.current)||null;}
+ function partTarget(){
+   const part=designerPart();if(!part)return null;
+   const b=part.geometry.length?C.unionBounds(part.geometry.map(e=>entityBounds(e))):{x:0,y:0,w:0,h:0};
+   return {scope:'part',id:part.id,ox:0,width:Math.max(100,b.x+b.w+PART_PAD),height:Math.max(70,b.y+b.h+PART_PAD)};
+ }
+ // Library parts hold plain shapes only: groups, placed parts and legends are flattened.
+ function flatPrimitives(list){return list.flatMap(e=>['group','symbol','legend'].includes(e.type)?C.expandEntity(e,project,pageIndex()):[e]);}
+ // Library as it would be published: designer offset removed, validated.
+ function designerLibraryParts(){
+   const ids=new Set();
+   return designer().parts.map(p=>{
+     if(!C.text(p.name).trim())throw Error('Every part needs a name.');
+     if(!p.geometry.length)throw Error('"'+p.name+'" has no shapes yet. Draw it or delete it.');
+     if(ids.has(p.id))throw Error('Two parts share the id "'+p.id+'".');ids.add(p.id);
+     const flat=flatPrimitives(p.geometry),v=C.validateLibrary([{...partFields(p),geometry:flat.map(e=>C.moved(e,-PART_PAD,-PART_PAD))}])[0];
+     keepIds(v.geometry,flat);return {...v,builtin:true};
+   });
+ }
+ // Comparable fingerprint of a parts list (primitive ids ignored).
+ function libraryKey(parts){return JSON.stringify(parts.map(p=>({...partFields(p),geometry:p.geometry.map(({id,...rest})=>rest)})));}
+ try{const saved=JSON.parse(localStorage.getItem(DESIGNER_STORE)||'null');
+   if(saved&&Array.isArray(saved.parts)){
+     // Validate part by part: a new part may still be empty or unnamed while being drawn.
+     const parts=saved.parts.slice(0,500).map(d=>{try{
+       if(!Array.isArray(d.geometry)||!d.geometry.length||!C.text(d.name).trim())return {...partFields({...d,id:C.text(d.id)||C.uid(),name:C.text(d.name),prefix:C.text(d.prefix),abbreviation:C.text(d.abbreviation),description:C.text(d.description)}),geometry:flatPrimitives(d.geometry||[]).map(C.validatePrimitive)};
+       const flat=flatPrimitives(d.geometry),v=C.validateLibrary([{...d,geometry:flat}])[0];return {...partFields(v),geometry:keepIds(v.geometry,flat)};
+     }catch(_){return null;}}).filter(Boolean);
+     project.partDesigner={parts,current:parts.some(p=>p.id===saved.current)?saved.current:(parts[0]||{}).id||null,downloadedKey:saved.downloadedKey||null};}
+ }catch(_){/* No saved draft, or storage unavailable. */}
  function partUsesInstanceFields(e){return !!(e&&e.type==='symbol'&&(e.geometry||[]).some(q=>q.type==='text'&&/\[\[(REF|VALUE)\]\]/.test(q.text||'')));}
  function el(name,attrs={},value) {
   const node=document.createElementNS(NS,name);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));if(value!==undefined)node.textContent=value;return node;
@@ -38,7 +86,8 @@
  }
  function backup() {
   clearTimeout(backupTimer);backupTimer=setTimeout(()=>{
-   try {localStorage.setItem(STORE,JSON.stringify(project));$('saveStatus').textContent='Browser backup saved';}
+   try {localStorage.setItem(STORE,JSON.stringify(project));$('saveStatus').textContent='Browser backup saved';
+     if(project.partDesigner)localStorage.setItem(DESIGNER_STORE,JSON.stringify(project.partDesigner));}
    catch(_){$('saveStatus').textContent='Use Save project to keep your work';}
   },180);
  }
@@ -107,6 +156,7 @@
   return {x:C.num(x),y:C.num(y)};
  }
  function targetAt(world) {
+  if(mode==='part'){const t=partTarget();return t&&world.x>=0&&world.x<=t.width&&world.y>=0&&world.y<=t.height?t:null;}
   if(mode==='title')return world.x>=0&&world.x<=project.titleBlock.width&&world.y>=0&&world.y<=project.titleBlock.height?
    {scope:'title',id:null,ox:0,width:project.titleBlock.width,height:project.titleBlock.height}:null;
   const pages=mode==='sheet'?[page()]:project.pages;
@@ -117,9 +167,10 @@
   }
   return null;
  }
- function listFor(s){return s.scope==='title'?project.titleBlock.entities:(project.pages.find(p=>p.id===s.id)||page()).entities;}
+ function listFor(s){if(s.scope==='part'){const part=designer().parts.find(p=>p.id===s.id);return part?part.geometry:[];}return s.scope==='title'?project.titleBlock.entities:(project.pages.find(p=>p.id===s.id)||page()).entities;}
  function selectedEntity(){return selection?listFor(selection).find(e=>e.id===selection.entityId):null;}
  function bounds() {
+   if(mode==='part'){const t=partTarget();return t?{x:0,y:0,w:t.width,h:t.height}:{x:0,y:0,w:100,h:70};}
    if(mode==='title')return C.unionBounds([{x:0,y:0,w:project.titleBlock.width,h:project.titleBlock.height},...project.titleBlock.entities.map(entityBounds)]);
    const pages=mode==='sheet'?[page()]:project.pages,boxes=[];
    for(const p of pages){const pi=project.pages.indexOf(p),ox=mode==='model'?C.origin(project,pi).x:0;
@@ -264,7 +315,20 @@
     renderEntity(scene,shown,ox,{selected,resolved,pageIndex:i});
    });
   }
-  if(mode==='title') {
+  if(mode==='part') {
+   const t=partTarget(),part=designerPart();
+   if(t){
+    scene.appendChild(el('rect',{x:0,y:-t.height,width:t.width,height:t.height,fill:'#fff',stroke:THEME.tbOutline,'stroke-width':pixelSize()}));
+    drawGrid(0,t.width,t.height,'part-grid');showEditable(part.geometry,{scope:'part',id:part.id},0);
+    if(part.geometry.length){
+      // Insertion point: parts are placed by the lower-left corner of their outline.
+      const b=C.unionBounds(part.geometry.map(e=>entityBounds(e))),s=pixelSize()*9,w=pixelSize()*1.5;
+      scene.appendChild(el('path',{d:`M ${b.x-s} ${-b.y} H ${b.x+s} M ${b.x} ${-b.y-s} V ${-b.y+s}`,stroke:THEME.cut,'stroke-width':w,fill:'none','pointer-events':'none'}));
+      scene.appendChild(el('text',{x:b.x+pixelSize()*4,y:-b.y+pixelSize()*14,'font-size':pixelSize()*10,fill:THEME.cut,'pointer-events':'none'},'Insertion point'));
+    }
+    scene.appendChild(el('text',{x:0,y:-t.height-pixelSize()*9,'font-size':pixelSize()*12,fill:THEME.label},'Part designer - '+(part.name||'unnamed part')+(part.geometry.length?'':' (empty: draw it here)')));
+   }
+  } else if(mode==='title') {
    const tb=project.titleBlock;
    scene.appendChild(el('rect',{x:0,y:-tb.height,width:tb.width,height:tb.height,fill:'#fff',stroke:THEME.tbOutline,'stroke-width':pixelSize()}));
    drawGrid(0,tb.width,tb.height,'template-grid');showEditable(tb.entities,{scope:'title',id:null},0);
@@ -302,7 +366,7 @@
  }
  function inspector() {
   const all=selectedEntities(),single=all.length===1,e=single?all[0]:null;
-  $('inspector').hidden=!all.length;$('savePartBtn').disabled=!all.length;
+  $('inspector').hidden=!all.length;$('savePartBtn').disabled=!all.length;$('sendToDesignerBtn').disabled=!all.length;
   const inspectorKey=selectedIds().join('|');if(inspectorKey&&inspectorKey!==lastInspectorKey)$('sidebar').scrollTop=0;lastInspectorKey=inspectorKey;
   $('editLegendBtn').hidden=!e||e.type!=='legend';
   $('updateLegendBtn').disabled=!(e&&e.type==='legend');
@@ -381,9 +445,9 @@
    legend:'Click a page to place the legend. Select it later to edit its entries. Escape cancels.',
    pan:'Drag to move the view. Mouse wheel zooms. Middle-button drag or Space + drag also pans.'};
   $('toolHint').textContent=tool==='import'?'Click to place the imported group. Its scale is unchanged; resize it with the blue handles afterward. Escape cancels.':instructions[tool];
-  const count=mode==='title'?project.titleBlock.entities.length:page().entities.length;
-  $('entityCount').textContent=count+(mode==='title'?' template objects':' drawing objects on page '+(pageIndex()+1));
-  inspector();renderLibrary();
+  const count=mode==='part'?(designerPart()?designerPart().geometry.length:0):mode==='title'?project.titleBlock.entities.length:page().entities.length;
+  $('entityCount').textContent=count+(mode==='part'?' shapes in this part':mode==='title'?' template objects':' drawing objects on page '+(pageIndex()+1));
+  inspector();renderLibrary();renderDesigner();
  }
  function render(){renderUI();renderCanvas();}
  function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;snapHint=null;tool='select';render();}
@@ -642,7 +706,7 @@
    if(hover){
      target=hover;dx=snapValue(lastWorld.x-hover.ox-(b.x+b.w/2));dy=snapValue(lastWorld.y-(b.y+b.h/2));
    } else {
-     target=mode==='title'?{scope:'title',id:null}:{scope:'page',id:selectedPageId};
+     target=mode==='title'?{scope:'title',id:null}:mode==='part'?{scope:'part',id:designer().current}:{scope:'page',id:selectedPageId};
      clipboard.pastes++;dx=dy=5*clipboard.pastes;
    }
    change(()=>{const copies=freshCopies(clipboard.entities,dx,dy);listFor(target).push(...copies);
@@ -748,7 +812,7 @@
  function download(filename,contents,type='text/plain') {
   const url=URL.createObjectURL(new Blob([contents],{type})),a=document.createElement('a');a.href=url;a.download=filename;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
- function saveProject(){download('page-builder-project.json',JSON.stringify(project,null,2),'application/json');toast('Project JSON saved. Open it here to continue editing.');}
+ function saveProject(){const {partDesigner,...file}=project;download('page-builder-project.json',JSON.stringify(file,null,2),'application/json');toast('Project JSON saved. Open it here to continue editing.');}
  function exportFile(type) {
   if(pending||placing){toast('Finish or cancel the current placement before exporting.',true);return;}
   try {
@@ -759,7 +823,7 @@
  }
  $('saveBtn').onclick=saveProject;$('dxfBtn').onclick=()=>exportFile('dxf');$('svgBtn').onclick=()=>exportFile('svg');$('lispBtn').onclick=()=>exportFile('lisp');
  $('loadBtn').onclick=()=>$('loadInput').click();
- function replaceProject(p){change(()=>{project=p;selectedPageId=p.pages[0].id;selection=null;pending=null;moving=null;pointer=null;placing=null;boxSelection=null;resizing=null;rotating=null;transformMode='resize';syncEditorState();mode='model';tool='select';},true);}
+ function replaceProject(p){change(()=>{if(project.partDesigner)p.partDesigner=project.partDesigner;project=p;selectedPageId=p.pages[0].id;selection=null;pending=null;moving=null;pointer=null;placing=null;boxSelection=null;resizing=null;rotating=null;transformMode='resize';syncEditorState();mode='model';tool='select';},true);}
  $('loadInput').onchange=async evt=>{
   const f=evt.target.files[0];if(!f)return;
   try {if(f.size>40*1024*1024)throw Error('Project exceeds 40 MB.');const p=C.validateProject(JSON.parse(await f.text()));replaceProject(p);toast('Project opened.');}
@@ -777,6 +841,7 @@
  function setSelection(target,ids){const old=selectedIds(),same=!!(selection&&selection.scope===target.scope&&selection.id===target.id&&old.length===ids.length&&old.every((v,i)=>v===ids[i]));selection=ids.length?{scope:target.scope,id:target.id,entityId:ids[ids.length-1],ids}:null;if(!same)transformMode='resize';return same;}
  function selectionTarget(){
    if(!selection)return null;
+   if(selection.scope==='part'){const t=partTarget();return t?{...selection,ox:0,width:t.width,height:t.height}:null;}
    return selection.scope==='title'?{...selection,ox:0,width:project.titleBlock.width,height:project.titleBlock.height}:
      {...selection,ox:mode==='model'?C.origin(project,project.pages.findIndex(p=>p.id===selection.id)).x:0,width:project.paper.width,height:project.paper.height};
  }
@@ -877,7 +942,7 @@
      heading:C.text($('legendHeading').value)||'LEGEND',source:$('legendSource').value,enumerate:$('legendEnumerate').checked,border:$('legendBorder').checked,entries:C.parseLegend($('legendEntries').value)});
  }
  function startPlacement(e){
-   if(mode==='title'){mode='sheet';fit(false);}cancel();tool=e.type==='symbol'?'part':e.type==='group'?'import':'legend';placing={entity:e,target:null,preview:null};render();
+   if(mode==='title'||mode==='part'){mode='sheet';fit(false);}cancel();tool=e.type==='symbol'?'part':e.type==='group'?'import':'legend';placing={entity:e,target:null,preview:null};render();
    toast('Click the page to place the '+(e.type==='symbol'?'part':e.type==='group'?'imported group':'legend')+'. Escape cancels.');
  }
  function placementAt(target,world){
@@ -914,6 +979,64 @@
      host.setAttribute('viewBox',`${b.x-(w-b.w)/2} ${-b.y-b.h-(h-b.h)/2} ${w} ${h}`);
      for(const q of C.symbolGeometry(e))renderEntity(host,q,0,{});
    }
+ }
+ // Part designer side panel: part tiles, details, status and the single Download button.
+ function renderDesigner(){
+   const panel=$('designerPanel');panel.hidden=mode!=='part';if(panel.hidden)return;
+   const d=designer(),part=designerPart(),host=$('designerTiles');host.replaceChildren();
+   for(const p of d.parts){
+     const tile=document.createElement('button');tile.type='button';tile.className='part-tile'+(p.id===d.current?' active':'');tile.title=p.name||'Unnamed part';
+     const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+     if(p.geometry.length){const b=C.unionBounds(p.geometry.map(e=>entityBounds(e))),pad=Math.max(b.w,b.h)*.12+1;svg.setAttribute('viewBox',`${b.x-pad} ${-b.y-b.h-pad} ${b.w+2*pad} ${b.h+2*pad}`);for(const q of p.geometry)renderEntity(svg,q,0,{});}
+     const label=document.createElement('span');label.textContent=p.name||'(unnamed)';tile.append(svg,label);
+     tile.onclick=()=>selectDesignerPart(p.id);host.appendChild(tile);
+   }
+   $('designerCount').textContent=d.parts.length+' part'+(d.parts.length===1?'':'s');
+   for(const [id,key] of [['designerName','name'],['designerPrefix','prefix'],['designerAbbrev','abbreviation'],['designerDescription','description']]){setInput(id,part?part[key]||'':'');$(id).disabled=!part;}
+   $('designerCopyBtn').disabled=$('designerDeleteBtn').disabled=!part;
+   let key=null,problem='';try{key=libraryKey(designerLibraryParts());}catch(e){problem=e.message;}
+   const same=key&&key===libraryKey(C.defaultLibrary()),downloaded=key&&key===d.downloadedKey,st=$('designerStatus');
+   st.textContent=problem?'Needs attention':same?'Same as published':downloaded?'Downloaded - push to publish':'Changed - not downloaded';
+   st.className='pill '+(problem?'warn':same?'':'changed');
+   $('designerProblem').textContent=problem;$('designerProblem').hidden=!problem;
+ }
+ function selectDesignerPart(id){const d=designer();if(d.current===id)return;selection=null;pending=null;poly=null;breaking=null;d.current=id;fit(false);render();}
+ function openDesigner(partId){const d=designer();if(partId&&d.parts.some(p=>p.id===partId))d.current=partId;mode='part';selection=null;pending=null;placing=null;poly=null;tool='select';fit(false);render();}
+ // Selected drawing objects -> a new part in the designer (shapes only, outline at the pad).
+ function sendSelectionToDesigner(){
+   const all=selectedEntities();if(!all.length){toast('Select the shapes for the part first.');return;}
+   if(C.walkEntities(all).some(e=>e.type==='legend')){toast('A live legend cannot be a part. Explode it first.',true);return;}
+   const geom=flatPrimitives(all),b=C.unionBounds(geom.map(C.rawBounds)),src=all.length===1&&all[0].type==='symbol'?all[0]:null;
+   const part={id:newPartId(),name:src?src.name+' (new)':'New part',prefix:src?src.prefix||'P':'P',abbreviation:src?src.abbreviation||'':'',description:src?src.description||'':'',
+     geometry:geom.map(e=>C.copyEntity(C.moved(e,PART_PAD-b.x,PART_PAD-b.y)))};
+   change(()=>{const d=designer();d.parts.push(part);d.current=part.id;});
+   openDesigner(part.id);setTimeout(()=>{$('designerName').focus();$('designerName').select();},0);
+   toast('Sent '+geom.length+' shape'+(geom.length===1?'':'s')+' to the Part designer. Give it a name, then Download library.');
+ }
+ function designerHandlers(){
+   for(const [id,key] of [['designerName','name'],['designerPrefix','prefix'],['designerAbbrev','abbreviation'],['designerDescription','description']])
+     $(id).oninput=()=>{const v=C.text($(id).value);change(()=>{const p=designerPart();if(p)p[key]=v;});};
+   $('designerNewBtn').onclick=()=>{const part={id:newPartId(),name:'New part',prefix:'P',abbreviation:'',description:'',geometry:[]};
+     change(()=>{const d=designer();d.parts.push(part);d.current=part.id;selection=null;});fit(false);render();$('designerName').focus();$('designerName').select();};
+   $('designerCopyBtn').onclick=()=>{const p=designerPart();if(!p)return;const copy={...C.clone(p),id:newPartId(),name:p.name+' copy',geometry:p.geometry.map(C.copyEntity)};
+     change(()=>{const d=designer();d.parts.splice(d.parts.indexOf(designerPart())+1,0,copy);d.current=copy.id;selection=null;});};
+   $('designerDeleteBtn').onclick=()=>{const p=designerPart();if(!p)return;
+     change(()=>{const d=designer(),i=d.parts.findIndex(q=>q.id===p.id);d.parts.splice(i,1);d.current=(d.parts[i]||d.parts[i-1]||{}).id||null;selection=null;});
+     fit(false);render();toast('Deleted "'+p.name+'". Ctrl+Z brings it back.');};
+   $('designerDownloadBtn').onclick=()=>{
+     try{
+       const parts=designerLibraryParts(),old=window.PageBuilderDefaultLibrary||{};
+       const data={format:'PageBuilderPartsLibrary',version:1,name:old.name||'Page Builder Default Parts',description:old.description||'Master default symbol library for Page Builder.',parts};
+       download('parts-library.json',JSON.stringify(data,null,2)+'\n','application/json');
+       designer().downloadedKey=libraryKey(parts);backup();render();
+       toast('Downloaded parts-library.json ('+parts.length+' parts). Replace docs/parts-library.json in the repo, then commit and push in GitHub Desktop.');
+     }catch(e){toast('Not downloaded: '+e.message,true);}
+   };
+   $('designerDiscardBtn').onclick=()=>{change(()=>{project.partDesigner=freshDesigner();selection=null;});fit(false);render();toast('Draft discarded; showing the published library. Ctrl+Z brings the draft back.');};
+   $('sendToDesignerBtn').onclick=sendSelectionToDesigner;
+   $('editPartBtn').onclick=()=>{const def=libraryDef();if(!def)return;
+     if(!designer().parts.some(p=>p.id===def.id)){toast('That is a project custom part, not in the official library. Place it, select it, and use Send selection to Part designer.');return;}
+     openDesigner(def.id);};
  }
  function customPartFromSelection(){
    const all=selectedEntities();if(!all.length)throw Error('Select the objects for the part first.');
@@ -972,6 +1095,7 @@
 
 
  function activeTarget(){
+   if(mode==='part')return partTarget()||{scope:'part',id:null,ox:0,width:100,height:70};
    return mode==='title'?{scope:'title',id:null,ox:0,width:project.titleBlock.width,height:project.titleBlock.height}:
      {scope:'page',id:page().id,ox:mode==='model'?C.origin(project,pageIndex()).x:0,width:project.paper.width,height:project.paper.height};
  }
@@ -1030,7 +1154,7 @@
  $('groupName').onchange=()=>{const e=selectedEntity();if(e?.type==='group'){const name=C.text($('groupName').value).trim()||'Group';change(()=>e.name=name);}};
  for(const [id,key] of [['selectionX','x'],['selectionY','y']])$(id).onchange=()=>{const value=Number($(id).value),b=selectionBounds();moveSelection(key==='x'?value-b.x:0,key==='y'?value-b.y:0);};
 
- featureHandlers();
+ featureHandlers();designerHandlers();
  const observer=new ResizeObserver(()=>{
   if(!viewInitialized)fit(false);
   else {const r=canvas.getBoundingClientRect();const h=camera.w*Math.max(1,r.height)/Math.max(1,r.width);camera.y+=(camera.h-h)/2;camera.h=h;}
@@ -1039,6 +1163,12 @@
  window.addEventListener('error',evt=>{if(evt.message){$('bootError').hidden=false;$('bootError').textContent='Drawing engine error: '+evt.message;}});
  window.PageBuilder=Object.freeze({loadImported,insertImported,getProject:()=>C.clone(project),getView:()=>({mode,tool,camera:{...camera},pending:!!pending||!!placing,selectedPageId,selection:selection?C.clone(selection):null,transformMode,showHiddenLayers}),exportDXF:()=>C.dxf(project)});
  fit(false);render();$('bootError').hidden=true;
+ // On the live site, read parts-library.json itself, so a pushed library update needs no
+ // build step. parts-library.js (generated by build.py) remains the offline / file:// copy.
+ if(/^https?:$/.test(location.protocol))fetch('parts-library.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+   if(!data||data.format!=='PageBuilderPartsLibrary'||data.version!==1||!Array.isArray(data.parts))return;
+   C.validateLibrary(data.parts);window.PageBuilderDefaultLibrary=data;bundledDefaultLibrary=C.clone(data);render();
+ }).catch(()=>{});
  if(restored)toast(project.migrationInfo?.library||'Restored the last browser backup. Save project for a portable JSON copy.');
 })();
 

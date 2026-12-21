@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=0.7.3">
+<link rel="stylesheet" href="styles.css?v=0.8.0">
 </head>
 <body>
 <header class="app-header">
@@ -54,6 +54,20 @@
     <div class="two"><button id="duplicateEntityBtn">Duplicate object</button><button id="deselectBtn">Deselect</button></div>
     </div>
   </section>
+  <section id="designerPanel" class="side-section" hidden>
+   <div class="section-heading"><h2>Part designer <span id="designerCount" class="pill">0 parts</span></h2><span id="designerStatus" class="pill"></span></div>
+   <p class="hint">The official parts library. Pick a part to edit it with the normal drawing tools, or start a new one.</p>
+   <div id="designerTiles" class="part-tiles" role="list" aria-label="Library parts"></div>
+   <div class="three"><button id="designerNewBtn">New</button><button id="designerCopyBtn">Copy</button><button id="designerDeleteBtn" class="danger">Delete</button></div>
+   <label>Name<input id="designerName" maxlength="250"></label>
+   <div class="two"><label>Reference prefix<input id="designerPrefix" maxlength="20" placeholder="K, F, M..."></label><label>Legend abbreviation<input id="designerAbbrev" maxlength="40" placeholder="NO, NC..."></label></div>
+   <label>Legend description<input id="designerDescription" maxlength="250"></label>
+   <p class="hint">Parts are placed by the lower-left corner of their outline (red cross). With Object snap on, wires lock onto line ends in the part.</p>
+   <p id="designerProblem" class="hint designer-problem" hidden></p>
+   <button id="designerDownloadBtn" class="primary wide">Download library</button>
+   <p class="hint">Saves <b>parts-library.json</b>. Replace <b>docs/parts-library.json</b> in the repo with it, then commit and push in GitHub Desktop. Everyone gets the new parts once the site updates. Your draft is kept in this browser until then.</p>
+   <button id="designerDiscardBtn" class="wide">Discard draft, show published library</button>
+  </section>
   <details open><summary>Paper &amp; model spacing</summary>
    <div class="details-body">
     <fieldset class="radios"><legend class="sr-only">Paper size</legend>
@@ -95,14 +109,17 @@
     <label>Symbol<select id="partList" size="5" aria-label="Parts library"></select></label>
     <svg id="partPreview" viewBox="0 0 100 50" aria-label="Selected part preview"></svg>
     <button id="placePartBtn" class="primary wide">Place part on page</button>
-    <button id="savePartBtn" class="wide" disabled>Save selection as a custom part</button>
-    <div class="two"><button id="exportLibraryBtn">Save full library</button><button id="openMasterLibraryBtn">Open master JSON</button></div>
-    <div class="two"><button id="exportCustomLibraryBtn">Save custom only</button><button id="importLibraryBtn">Merge custom JSON</button></div>
-    <div class="two"><button id="reloadDefaultsBtn">Reload bundled defaults</button><button id="removeCustomPartBtn" disabled>Remove custom / revert</button></div>
-    <button id="clearCustomLibraryBtn" class="danger wide">Clear project custom parts</button>
+    <div class="two"><button id="editPartBtn" title="Open this part in the Part designer">Edit in Part designer</button><button id="sendToDesignerBtn" disabled title="Turn the selected shapes into a new library part">Send selection to Part designer</button></div>
+    <details class="more-options"><summary>More library options</summary>
+     <button id="savePartBtn" class="wide" disabled>Save selection as a custom part (this project only)</button>
+     <div class="two"><button id="exportLibraryBtn">Save full library</button><button id="openMasterLibraryBtn">Open master JSON</button></div>
+     <div class="two"><button id="exportCustomLibraryBtn">Save custom only</button><button id="importLibraryBtn">Merge custom JSON</button></div>
+     <div class="two"><button id="reloadDefaultsBtn">Reload bundled defaults</button><button id="removeCustomPartBtn" disabled>Remove custom / revert</button></div>
+     <button id="clearCustomLibraryBtn" class="danger wide">Clear project custom parts</button>
+     <p class="hint">Custom parts live in one project file. Matching part IDs replace instead of duplicating. Default symbols intentionally contain no K1/J1/M1-style instance labels; add those with Text.</p>
+    </details>
     <input id="libraryInput" type="file" accept=".json,application/json" hidden>
     <input id="masterLibraryInput" type="file" accept=".json,application/json" hidden>
-    <p class="hint">Matching part IDs replace instead of duplicating. Edit the source master in <b>parts-library.json</b>, then run build.py to refresh the local browser build. Default symbols intentionally contain no K1/J1/M1-style instance labels; add those with Text.</p>
    </div>
   </details>
   <details id="legendSettings"><summary>Legend</summary><div class="details-body">
@@ -136,7 +153,7 @@
  </aside>
  <section class="workspace">
   <div class="view-row">
-   <div class="view-tabs" role="group" aria-label="Canvas view"><button data-mode="model" class="active">Model overview</button><button data-mode="sheet">Selected page</button><button data-mode="title">Title block designer</button></div>
+   <div class="view-tabs" role="group" aria-label="Canvas view"><button data-mode="model" class="active">Model overview</button><button data-mode="sheet">Selected page</button><button data-mode="title">Title block designer</button><button data-mode="part">Part designer</button></div>
    <div class="view-controls"><button id="fitBtn">Fit view</button><button id="zoomOutBtn" aria-label="Zoom out">-</button><button id="zoomInBtn" aria-label="Zoom in">+</button></div>
   </div>
   <div class="tools" role="toolbar" aria-label="Drawing tools">
@@ -637,9 +654,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.7.3"></script>
-<script src="core.js?v=0.7.3"></script>
-<script src="app.js?v=0.7.3"></script>
-<script src="import-ui.js?v=0.7.3"></script>
+<script src="parts-library.js?v=0.8.0"></script>
+<script src="core.js?v=0.8.0"></script>
+<script src="app.js?v=0.8.0"></script>
+<script src="import-ui.js?v=0.8.0"></script>
 </body>
 </html>

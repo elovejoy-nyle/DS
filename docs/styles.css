@@ -49,3 +49,13 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
 #pagesSection.collapsed .pages-current{display:block}#pagesSection.collapsed{padding:10px 0}#pagesSection.collapsed .section-heading{margin-bottom:0}
 #canvas[data-tool=break]{cursor:crosshair}
 #canvas[data-tool=polyline],#canvas[data-tool=erase]{cursor:crosshair}
+/* Part designer panel */
+#designerPanel{border:1px solid var(--blue-line);border-top:3px solid var(--blue);background:#f8fafd;border-radius:7px;padding:10px;margin-top:10px}
+#designerPanel .section-heading{gap:6px}#designerPanel .section-heading h2{margin:0}
+.part-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:270px;overflow-y:auto;margin:8px 0}
+.part-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;font-size:10px;line-height:1.2;white-space:normal;text-align:center;min-width:0}
+.part-tile svg{width:100%;height:34px;display:block}.part-tile span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.part-tile.active{border-color:var(--blue);background:var(--blue-tint);color:var(--blue-dark);font-weight:600}
+.pill.changed{background:var(--blue-tint);color:var(--blue-dark)}.pill.warn{background:var(--red-tint);color:var(--red-dark)}
+.designer-problem{color:var(--red-dark)}
+.more-options{border-bottom:0;padding:8px 0 0}.more-options summary{font-size:12px;font-weight:600;color:var(--muted)}.more-options>*:not(summary){margin-top:6px}

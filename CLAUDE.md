@@ -15,8 +15,10 @@ Live at https://elovejoy-nyle.github.io/DS/ (GitHub Pages, served from `docs/`).
   - `cad-import.js` - DXF/DWG import adapter. `build.py` copies it inline into
     `index.html` (`<script id="cad-import-adapter">`). Edit `cad-import.js`, not the inline copy.
   - `import-ui.js` - import dialog. DWG decoding loads `libredwg-web` from jsdelivr at runtime.
-  - `parts-library.json` - master symbol library. **Edit this file.**
-  - `parts-library.js` - generated from the JSON. Never edit by hand.
+  - `parts-library.json` - the official symbol library. The live site fetches it directly, so
+    replacing it and pushing is enough. The owner edits it in the app's **Part designer** view
+    and uses **Download library**; hand-editing also works.
+  - `parts-library.js` - generated from the JSON (offline / file:// fallback). Never edit by hand.
   - `PageBuilder.html` - generated single-file portable build. Never edit by hand.
   - `index.html` + `styles.css` - shell. (`style.css` is unused.)
   - `Page_Builder_v0.3.html` - old snapshot; leave alone.
@@ -69,6 +71,12 @@ python build.py
 - Name collisions: `app.js` is one large closure; grep before adding a function name
   (e.g. `measureCanvas` is already the text-measuring canvas).
 - `app.js` keeps a browser backup in `localStorage` under `draftsight-page-builder-v6`.
+- **Part designer:** the draft library lives on `project.partDesigner` (so undo covers it) but is
+  saved under its own key `page-builder-part-designer`, stripped from Save project, and carried
+  over on New/Open project. Designer geometry is offset by `PART_PAD` (20 mm); Download removes
+  it and restores original shape ids, so unchanged parts stay byte-identical in the JSON. Parts
+  are placed by the lower-left corner of their outline (`symbolGeometry`), and placed parts keep
+  their own geometry copy, so library edits never change existing drawings.
 
 ## Testing
 
