@@ -179,9 +179,12 @@
   if(p.type==='circle')return {id:'preview',type:'circle',x:start.x,y:start.y,r:C.num(Math.hypot(end.x-start.x,end.y-start.y))};
   return {id:'preview',type:p.type,x1:start.x,y1:start.y,x2:C.num(end.x),y2:C.num(end.y)};
  }
+ // Panning only moves the view window. Everything drawn depends on the camera only
+ // through pixelSize() (camera.w), which a pan never changes, so no rebuild is needed.
+ function applyView(){canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);}
  function renderCanvas() {
   measureStage();
-  canvas.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.w} ${camera.h}`);
+  applyView();
   canvas.dataset.tool=tool;canvas.dataset.panning=String(!!(pointer&&pointer.type==='pan'));
   canvas.replaceChildren();
   const defs=el('defs'),scene=el('g',{id:'drawing-scene'}),overlay=el('g',{id:'drawing-overlay'});
@@ -340,7 +343,7 @@
   evt.preventDefault();canvas.focus({preventScroll:true});
   try{canvas.setPointerCapture(evt.pointerId);}catch(_){}
   const world=toWorld(evt);
-  if(evt.button===1||tool==='pan'||spaceDown){pointer={type:'pan',x:evt.clientX,y:evt.clientY,camera:{...camera}};renderCanvas();return;}
+  if(evt.button===1||tool==='pan'||spaceDown){const r=canvas.getBoundingClientRect();pointer={type:'pan',x:evt.clientX,y:evt.clientY,camera:{...camera},w:Math.max(1,r.width),h:Math.max(1,r.height)};canvas.dataset.panning='true';return;}
   if(pending) {
    pending.end=localPoint(pending.target,world);pending.shift=evt.shiftKey;
    pointer={type:'draw',second:true,x:evt.clientX,y:evt.clientY};renderCanvas();return;
@@ -381,10 +384,12 @@
   pending={type:tool,start:point,end:point,target,shift:evt.shiftKey};pointer={type:'draw',second:false,x:evt.clientX,y:evt.clientY};render();
  });
  canvas.addEventListener('pointermove',evt=>{
-  const world=toWorld(evt);
   if(pointer&&pointer.type==='pan'){
-   const r=canvas.getBoundingClientRect();camera={...pointer.camera,x:pointer.camera.x-(evt.clientX-pointer.x)*pointer.camera.w/r.width,y:pointer.camera.y-(evt.clientY-pointer.y)*pointer.camera.h/r.height};renderCanvas();return;
+   // No layout reads here (toWorld, getBoundingClientRect): after a viewBox change they
+   // would force a full re-layout of every object on each mouse move.
+   const q=pointer;camera={...q.camera,x:q.camera.x-(evt.clientX-q.x)*q.camera.w/q.w,y:q.camera.y-(evt.clientY-q.y)*q.camera.h/q.h};applyView();return;
   }
+  const world=toWorld(evt);
   if(rotating&&pointer&&pointer.type==='rotate'){updateRotate(world);renderCanvas();return;}
   if(resizing&&pointer&&pointer.type==='resize'){updateResize(world);renderCanvas();return;}
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
@@ -418,7 +423,8 @@
   } else if(p.type==='draw'&&pending){
    pending.end=localPoint(pending.target,toWorld(evt));pending.shift=evt.shiftKey;
    if(p.second||Math.hypot(evt.clientX-p.x,evt.clientY-p.y)>4)finishShape();else renderCanvas();
-  }else renderCanvas();
+  } else if(p.type==='pan')canvas.dataset.panning='false';
+  else renderCanvas();
   release(evt);
  });
  canvas.addEventListener('pointercancel',evt=>{pointer=null;pending=null;moving=null;resizing=null;rotating=null;boxSelection=null;release(evt);renderCanvas();});

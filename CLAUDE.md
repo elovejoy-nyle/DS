@@ -47,6 +47,11 @@ python build.py
   `getBoundingClientRect()` or other layout-reading APIs per entity inside the render loop;
   `pixelSize()` uses a width cached once per redraw (`measureStage()`). Reading layout per
   object made a 5,000-object redraw take 2.6 s instead of ~90 ms.
+- **Panning never redraws.** It only calls `applyView()` (sets the SVG `viewBox`), and the
+  pan branch of `pointermove` runs before any layout read (`toWorld`, `getBoundingClientRect`),
+  using the canvas size captured at pointerdown. A layout read after a viewBox change forces
+  a re-layout of every object. Zooming still needs `renderCanvas()` because stroke widths and
+  grid pitch depend on `pixelSize()`.
 - **Coordinates:** millimetres, CAD Y-up, origin at each page's bottom-left. SVG draws with
   `y = -y`. Pages sit side by side in Model space, separated by `project.gap`.
 - **Title block:** template entities are in the title block's local coordinates (lower-left
