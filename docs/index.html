@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=0.6.5">
+<link rel="stylesheet" href="styles.css?v=0.6.8">
 </head>
 <body>
 <header class="app-header">
@@ -149,6 +149,7 @@
   </div>
   <div class="selection-tools" role="toolbar" aria-label="Selection and groups">
     <button data-tool="box" title="Draw a box over objects (B)">Box select</button><button id="selectAllBtn" title="Ctrl+A">Select all</button>
+    <button id="copyBtn" title="Copy (Ctrl+C). Ctrl+X cuts." disabled>Copy</button><button id="pasteBtn" title="Paste (Ctrl+V) under the mouse, or next to the original" disabled>Paste</button>
     <button id="groupBtn" title="Ctrl+G" disabled>Group</button><button id="ungroupBtn" title="Ctrl+Shift+G" disabled>Ungroup</button>
     <button id="fitSelectionBtn" disabled>Fit selection</button><span id="selectionStatus">Nothing selected</span>
   </div>
@@ -635,9 +636,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.6.5"></script>
-<script src="core.js?v=0.6.5"></script>
-<script src="app.js?v=0.6.5"></script>
-<script src="import-ui.js?v=0.6.5"></script>
+<script src="parts-library.js?v=0.6.8"></script>
+<script src="core.js?v=0.6.8"></script>
+<script src="app.js?v=0.6.8"></script>
+<script src="import-ui.js?v=0.6.8"></script>
 </body>
 </html>

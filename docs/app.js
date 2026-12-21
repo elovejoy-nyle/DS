@@ -257,7 +257,7 @@
   $('updateLegendBtn').disabled=!(e&&e.type==='legend');
   $('groupBtn').disabled=!all.length||(single&&e.type==='group');
   $('ungroupBtn').disabled=!all.some(q=>q.type==='group');
-  $('fitSelectionBtn').disabled=!all.length;
+  $('fitSelectionBtn').disabled=!all.length;$('copyBtn').disabled=!all.length;
   $('groupNameLabel').hidden=!single||e.type!=='group';
   if(single&&e.type==='group')setInput('groupName',e.name);
   $('selectionStatus').textContent=all.length?(single&&e.type==='group'?'1 group selected':all.length+' selected'):'Nothing selected';
@@ -393,7 +393,7 @@
    // would force a full re-layout of every object on each mouse move.
    const q=pointer;camera={...q.camera,x:q.camera.x-(evt.clientX-q.x)*q.camera.w/q.w,y:q.camera.y-(evt.clientY-q.y)*q.camera.h/q.h};applyView();return;
   }
-  const world=toWorld(evt);
+  const world=toWorld(evt);lastWorld=world;
   if(rotating&&pointer&&pointer.type==='rotate'){updateRotate(world);renderCanvas();return;}
   if(resizing&&pointer&&pointer.type==='resize'){updateResize(world);renderCanvas();return;}
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
@@ -444,15 +444,42 @@
  $('snapStep').onchange=()=>{const n=Number($('snapStep').value);if(n>0&&n<=100)step=n;else $('snapStep').value=step;saveEditorState();};
  $('variable').onchange=()=>{const v=$('variable').value;if(!v)return;const input=$('newText');input.value=input.value==='Note'?v:input.value+v;$('variable').value='';};
  function deleteSelected(){if(!selectedEntities().length)return;change(()=>{const arr=listFor(selection),ids=selectedIds();for(let i=arr.length-1;i>=0;i--)if(ids.includes(arr[i].id))arr.splice(i,1);selection=null;});}
+ // Fresh ids for copies, and the next free reference (K1 -> K2) for any parts inside them.
+ function freshCopies(entities,dx,dy){
+   const used=new Set(C.walkEntities(project.pages.flatMap(p=>p.entities)).filter(e=>e.type==='symbol').map(e=>e.ref));
+   return entities.map(e=>{const copy=C.copyEntity(C.moved(e,dx,dy));
+     for(const q of C.walkEntities([copy]))if(q.type==='symbol'&&q.ref){let n=1,prefix=q.prefix||'P';while(used.has(prefix+n))n++;q.ref=prefix+n;used.add(q.ref);}
+     return copy;});
+ }
  function duplicateSelected(){
    const all=selectedEntities();if(!all.length)return;
-   change(()=>{const arr=listFor(selection),ids=[],used=new Set(C.walkEntities(project.pages.flatMap(p=>p.entities)).filter(e=>e.type==='symbol').map(e=>e.ref));
-     for(const e of all){const copy=C.copyEntity(C.moved(e,2,2));
-       for(const q of C.walkEntities([copy]))if(q.type==='symbol'){let n=1,prefix=q.prefix||'P';while(used.has(prefix+n))n++;q.ref=prefix+n;used.add(q.ref);}
-       arr.push(copy);ids.push(copy.id);
-     }setSelection(selection,ids);
-   });
+   change(()=>{const arr=listFor(selection),copies=freshCopies(all,2,2);arr.push(...copies);setSelection(selection,copies.map(e=>e.id));});
  }
+ // Clipboard (this tab only). Paste goes under the mouse when it is over a page or the title
+ // block; otherwise onto the current page, offset 5 mm more on each paste.
+ let clipboard=null,lastWorld=null;
+ function copySelected(){
+   const all=selectedEntities();if(!all.length)return false;
+   clipboard={entities:C.clone(all),bounds:C.unionBounds(all.map(entityBounds)),scope:selection.scope,pastes:0};
+   $('pasteBtn').disabled=false;toast(all.length===1?'Copied 1 object.':'Copied '+all.length+' objects.');return true;
+ }
+ // After a cut, the first off-canvas paste puts things back where they were (offset 0).
+ function cutSelected(){if(copySelected()){clipboard.pastes=-1;deleteSelected();}}
+ function pasteClipboard(){
+   if(!clipboard)return;
+   const b=clipboard.bounds,hover=lastWorld&&targetAt(lastWorld);
+   let target,dx,dy;
+   if(hover){
+     target=hover;dx=snapValue(lastWorld.x-hover.ox-(b.x+b.w/2));dy=snapValue(lastWorld.y-(b.y+b.h/2));
+   } else {
+     target=mode==='title'?{scope:'title',id:null}:{scope:'page',id:selectedPageId};
+     clipboard.pastes++;dx=dy=5*clipboard.pastes;
+   }
+   change(()=>{const copies=freshCopies(clipboard.entities,dx,dy);listFor(target).push(...copies);
+     if(target.scope==='page')selectedPageId=target.id;setSelection(target,copies.map(e=>e.id));});
+ }
+ $('copyBtn').onclick=copySelected;$('pasteBtn').onclick=pasteClipboard;
+ canvas.addEventListener('pointerleave',()=>{lastWorld=null;});
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
  // Collapsible sidebar sections: a toggle button hides the section body, the section gets a
  // .collapsed class, and the state is remembered between visits under storageKey.
@@ -489,6 +516,9 @@
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='y'){evt.preventDefault();history('redo');return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='s'){evt.preventDefault();saveProject();return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='d'){evt.preventDefault();duplicateSelected();return;}
+  if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='c'){if(selectedEntities().length){evt.preventDefault();copySelected();}return;}
+  if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='x'){if(selectedEntities().length){evt.preventDefault();cutSelected();}return;}
+  if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='v'){if(clipboard){evt.preventDefault();pasteClipboard();}return;}
   if(!evt.ctrlKey&&!evt.metaKey&&evt.key.toLowerCase()==='g'){evt.preventDefault();grid=!grid;saveEditorState();return;}
   if(evt.key==='Delete'||evt.key==='Backspace'){evt.preventDefault();deleteSelected();return;}
   if(evt.code==='Space'){evt.preventDefault();spaceDown=true;return;}
