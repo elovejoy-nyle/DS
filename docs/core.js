@@ -136,7 +136,7 @@ function defaults() {
 		  height: 279.4
 		},
 		  gap:10,margin:8,
-      titleBlock:{enabled:true,width:145,height:40,entities:defaults()},customLibrary:[],sourceLayers:[],editor:{grid:true,snap:true,step:1,gridStyle:'lines',showHiddenLayers:false},pages:[newPage()]};
+      titleBlock:{enabled:true,width:145,height:40,entities:defaults()},customLibrary:[],sourceLayers:[],editor:{grid:true,snap:true,osnap:true,step:1,gridStyle:'lines',showHiddenLayers:false},pages:[newPage()]};
   }
   function sampleProject() {
     const p=newProject();
@@ -250,7 +250,7 @@ function defaults() {
       lineType:text(row&&row.lineType||'Continuous')||'Continuous'
     }));
     const ed=input.editor||{};
-    p.editor={grid:ed.grid!==false,snap:ed.snap!==false,step:number(ed.step??1,.1,100,'Grid step'),gridStyle:ed.gridStyle==='dots'?'dots':'lines',showHiddenLayers:!!ed.showHiddenLayers};
+    p.editor={grid:ed.grid!==false,snap:ed.snap!==false,osnap:ed.osnap!==false,step:number(ed.step??1,.1,100,'Grid step'),gridStyle:ed.gridStyle==='dots'?'dots':'lines',showHiddenLayers:!!ed.showHiddenLayers};
     return p;
   }
 	function vars(s, page, index, total) {
@@ -753,6 +753,22 @@ function defaults() {
     }
     return {keep:keep.filter(Boolean),removed:removed.filter(Boolean),p1,p2};
   }
+  // Object-snap points of one primitive: end (ends, corners, vertices), mid, center, quadrant.
+  function snapPoints(e) {
+    const P=(x,y,kind)=>({x,y,kind}),mid=(a,b)=>P((a.x+b.x)/2,(a.y+b.y)/2,'mid');
+    if(e.type==='line')return [P(e.x1,e.y1,'end'),P(e.x2,e.y2,'end'),mid({x:e.x1,y:e.y1},{x:e.x2,y:e.y2})];
+    if(e.type==='rect'||e.type==='path') {
+      const s=e.type==='rect'?rectAsPath(e):e,out=s.points.map(p=>P(p.x,p.y,'end'));
+      for(const [a,b] of pathSegs(s))out.push(mid(a,b));
+      return out;
+    }
+    if(e.type==='circle')return [P(e.x,e.y,'center'),P(e.x+e.r,e.y,'quadrant'),P(e.x,e.y+e.r,'quadrant'),P(e.x-e.r,e.y,'quadrant'),P(e.x,e.y-e.r,'quadrant')];
+    if(e.type==='arc') {
+      const span=arcSpan(e),at=s=>breakPoint(e,s);
+      return [{...at(0),kind:'end'},{...at(span),kind:'end'},{...at(span/2),kind:'mid'},P(e.x,e.y,'center')];
+    }
+    return [];
+  }
   function boundsOf(e,p,pageIndex=0) {return unionBounds(expandEntity(e,p,pageIndex).map(rawBounds));}
   function scaledEntity(e,sx,sy,ax=0,ay=0) {
     if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw Error('Resize scale must be positive.');
@@ -785,7 +801,7 @@ function defaults() {
     });
   }
 
-  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
+  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,snapPoints,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
   root.PageBuilderCore=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

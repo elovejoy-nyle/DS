@@ -211,6 +211,7 @@ dialog{width:min(450px,95vw);border:1px solid var(--border);border-radius:10px;p
    <label class="inline">Style<select id="gridStyle"><option value="lines">Lines</option><option value="dots">Dots</option></select></label>
    <label class="check"><input id="snapEnabled" type="checkbox" checked>Snap</label>
    <label class="inline">Step <input id="snapStep" type="number" min="0.1" max="100" step="0.1" value="1"> mm</label>
+   <label class="check" title="Lock onto ends, middles, centers and quadrants of shapes (F3)"><input id="osnapEnabled" type="checkbox" checked>Object snap</label>
    <span id="visibleGridStep" class="grid-note"></span><span id="entityCount" class="count">0 drawing objects</span>
   </div>
   <div id="textOptions" class="text-options" hidden>
@@ -833,7 +834,7 @@ function defaults() {
 		  height: 279.4
 		},
 		  gap:10,margin:8,
-      titleBlock:{enabled:true,width:145,height:40,entities:defaults()},customLibrary:[],sourceLayers:[],editor:{grid:true,snap:true,step:1,gridStyle:'lines',showHiddenLayers:false},pages:[newPage()]};
+      titleBlock:{enabled:true,width:145,height:40,entities:defaults()},customLibrary:[],sourceLayers:[],editor:{grid:true,snap:true,osnap:true,step:1,gridStyle:'lines',showHiddenLayers:false},pages:[newPage()]};
   }
   function sampleProject() {
     const p=newProject();
@@ -947,7 +948,7 @@ function defaults() {
       lineType:text(row&&row.lineType||'Continuous')||'Continuous'
     }));
     const ed=input.editor||{};
-    p.editor={grid:ed.grid!==false,snap:ed.snap!==false,step:number(ed.step??1,.1,100,'Grid step'),gridStyle:ed.gridStyle==='dots'?'dots':'lines',showHiddenLayers:!!ed.showHiddenLayers};
+    p.editor={grid:ed.grid!==false,snap:ed.snap!==false,osnap:ed.osnap!==false,step:number(ed.step??1,.1,100,'Grid step'),gridStyle:ed.gridStyle==='dots'?'dots':'lines',showHiddenLayers:!!ed.showHiddenLayers};
     return p;
   }
 	function vars(s, page, index, total) {
@@ -1450,6 +1451,22 @@ function defaults() {
     }
     return {keep:keep.filter(Boolean),removed:removed.filter(Boolean),p1,p2};
   }
+  // Object-snap points of one primitive: end (ends, corners, vertices), mid, center, quadrant.
+  function snapPoints(e) {
+    const P=(x,y,kind)=>({x,y,kind}),mid=(a,b)=>P((a.x+b.x)/2,(a.y+b.y)/2,'mid');
+    if(e.type==='line')return [P(e.x1,e.y1,'end'),P(e.x2,e.y2,'end'),mid({x:e.x1,y:e.y1},{x:e.x2,y:e.y2})];
+    if(e.type==='rect'||e.type==='path') {
+      const s=e.type==='rect'?rectAsPath(e):e,out=s.points.map(p=>P(p.x,p.y,'end'));
+      for(const [a,b] of pathSegs(s))out.push(mid(a,b));
+      return out;
+    }
+    if(e.type==='circle')return [P(e.x,e.y,'center'),P(e.x+e.r,e.y,'quadrant'),P(e.x,e.y+e.r,'quadrant'),P(e.x-e.r,e.y,'quadrant'),P(e.x,e.y-e.r,'quadrant')];
+    if(e.type==='arc') {
+      const span=arcSpan(e),at=s=>breakPoint(e,s);
+      return [{...at(0),kind:'end'},{...at(span),kind:'end'},{...at(span/2),kind:'mid'},P(e.x,e.y,'center')];
+    }
+    return [];
+  }
   function boundsOf(e,p,pageIndex=0) {return unionBounds(expandEntity(e,p,pageIndex).map(rawBounds));}
   function scaledEntity(e,sx,sy,ax=0,ay=0) {
     if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw Error('Resize scale must be positive.');
@@ -1482,7 +1499,7 @@ function defaults() {
     });
   }
 
-  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
+  const api={makeGroup,walkEntities,requiresUniform,copyEntity,validatePrimitive,ink,shapePath,textYOffset,layerInfo,layerHidden,entityHidden,defaultLibrary,mergedLibrary,builtinParts,PAGE_FIELDS,partLabel,rawBounds,unionBounds,rotatedPrimitive,rotatedEntityAround,symbolGeometry,parseLegend,legendEntries,legendGeometry,expandEntity,boundsOf,fitTemplateText,BREAKABLE,breakShape,breakParam,breakPoint,snapPoints,scaledEntity,nextReference,instantiatePart,validateLibrary,VERSION,TEXT_EM,clone,uid,num,finite,text,presets,entity,defaults,newPage,newProject,sampleProject,validateProject,vars,origin,moved,scene,primitives,ascii,svg,dxf,lisp};
   root.PageBuilderCore=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -1509,6 +1526,8 @@ function defaults() {
  let poly=null,eraseDrag=null,eraseHover=null;
  let camera={x:-15,y:-230,w:310,h:240}, undo=[],redo=[],timer=null,backupTimer=null;
  let grid=true,snap=true,step=1,restored=false,viewInitialized=false,gridStyle='lines',showHiddenLayers=false;
+ // Object snap: lock onto ends, middles, centers and quadrants of existing shapes (F3 toggles).
+ let osnap=true,snapIndex=null,snapHint=null;
  let placing=null,boxSelection=null,resizing=null,rotating=null,lastLegendId=null,lastInspectorKey='';
  const measureCanvas=document.createElement('canvas'),measure=measureCanvas.getContext('2d');
  try { const saved=localStorage.getItem(STORE)||localStorage.getItem('draftsight-page-builder-v5')||localStorage.getItem('draftsight-page-builder-v4')||localStorage.getItem('draftsight-page-builder-v3')||localStorage.getItem('draftsight-page-builder-v3-import-beta')||localStorage.getItem('draftsight-page-builder-v2'); if(saved){project=C.validateProject(JSON.parse(saved));selectedPageId=project.pages[0].id;restored=true;} } catch (_) { /* Browser storage is optional, including for file:// usage. */ }
@@ -1541,12 +1560,56 @@ function defaults() {
  function history(direction) {
   const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;
   if(!from.length)return;
-  to.push(JSON.stringify(project));project=JSON.parse(from.pop());
+  // View settings (grid, snap, object snap...) are not part of undo: keep the current ones.
+  const editor=project.editor;to.push(JSON.stringify(project));project=JSON.parse(from.pop());if(editor)project.editor=editor;
   if(!project.pages.some(p=>p.id===selectedPageId))selectedPageId=project.pages[0].id;
   selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;transformMode='resize';syncEditorState();backup();fit(false);render();
  }
  function setInput(id,val){const n=$(id);if(document.activeElement!==n)n.value=val;}
  function snapValue(n){return C.num(snap?Math.round(n/step)*step:n);}
+ // Snap points of every shape on a page (parts and groups expanded), bucketed into cells one
+ // snap radius wide. Rebuilt when the page, the excluded shapes or the zoom changes, and
+ // dropped after every edit (renderUI), so drags reuse it.
+ const DRAW_TOOLS=['line','rect','circle','polyline'];
+ function snapTol(){return pixelSize()*10;}
+ function snapLookup(target,q,exclude){
+   if(!osnap)return null;
+   const ex=exclude||new Set(),cell=snapTol(),key=target.scope+'|'+target.id+'|'+[...ex].sort().join(',')+'|'+cell;
+   if(!snapIndex||snapIndex.key!==key){
+     const buckets=new Map(),idx=indexFor(target);
+     for(const e of listFor(target)){
+       if(ex.has(e.id))continue;
+       if(!showHiddenLayers&&!['group','symbol','legend'].includes(e.type)&&C.entityHidden(project,e))continue;
+       for(const part of C.expandEntity(e,project,idx))for(const p of C.snapPoints(part)){
+         const k=Math.floor(p.x/cell)+','+Math.floor(p.y/cell);let b=buckets.get(k);if(!b)buckets.set(k,b=[]);b.push(p);
+       }
+     }
+     snapIndex={key,buckets};
+   }
+   const cx=Math.floor(q.x/cell),cy=Math.floor(q.y/cell),rank={end:0,center:1,quadrant:2,mid:3};
+   let best=null,bestScore=Infinity;
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of snapIndex.buckets.get((cx+i)+','+(cy+j))||[]){
+     const d=Math.hypot(p.x-q.x,p.y-q.y);if(d>cell)continue;
+     const score=d+rank[p.kind]*cell*.15;if(score<bestScore){bestScore=score;best=p;}
+   }
+   return best;
+ }
+ // Point for drawing: object snap first, then the grid. Sets snapHint for the marker.
+ function pickPoint(target,world,exclude,clamp=true){
+   const s=snapLookup(target,{x:world.x-target.ox,y:world.y},exclude);
+   if(s){snapHint={...s,ox:target.ox};return {x:C.num(s.x),y:C.num(s.y)};}
+   snapHint=null;return localPoint(target,world,clamp);
+ }
+ function drawSnapOverlay(parent){
+   const s=snapHint;if(!s)return;
+   if(!(pending||poly||(moving&&pointer)||(resizing&&pointer)||DRAW_TOOLS.includes(tool)))return;
+   const x=s.ox+s.x,y=-s.y,r=pixelSize()*6,st={fill:'#fff','fill-opacity':.6,stroke:THEME.select,'stroke-width':pixelSize()*2,'pointer-events':'none'};
+   if(s.kind==='end')parent.appendChild(el('rect',{x:x-r,y:y-r,width:2*r,height:2*r,...st}));
+   else if(s.kind==='center')parent.appendChild(el('circle',{cx:x,cy:y,r,...st}));
+   else if(s.kind==='mid')parent.appendChild(el('path',{d:`M ${x-r} ${y+r*.8} L ${x+r} ${y+r*.8} L ${x} ${y-r} Z`,...st}));
+   else parent.appendChild(el('path',{d:`M ${x} ${y-r} L ${x+r} ${y} L ${x} ${y+r} L ${x-r} ${y} Z`,...st}));
+   parent.appendChild(el('text',{x:x+r*1.5,y:y-r*1.3,'font-size':pixelSize()*11,'font-family':'system-ui','font-weight':600,fill:THEME.select,'pointer-events':'none'},{end:'End',mid:'Mid',center:'Center',quadrant:'Quadrant'}[s.kind]));
+ }
  function localPoint(target,world,clamp=true){
   let x=snapValue(world.x-target.ox),y=snapValue(world.y);
   if(clamp){x=Math.max(0,Math.min(target.width,x));y=Math.max(0,Math.min(target.height,y));}
@@ -1739,7 +1802,7 @@ function defaults() {
    const e=draftEntity(pending);renderEntity(overlay,e,pending.target.ox,{preview:true});
    overlay.appendChild(el('circle',{cx:pending.target.ox+pending.start.x,cy:-pending.start.y,r:pixelSize()*3,fill:THEME.select}));
   }
-  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);drawPolyOverlay(overlay);drawEraseOverlay(overlay);
+  drawSelectionOverlay(overlay);drawBreakOverlay(overlay);drawPolyOverlay(overlay);drawEraseOverlay(overlay);drawSnapOverlay(overlay);
   if(boxSelection){const b=boxSelection,a=b.start,z=b.end;overlay.appendChild(el('rect',{x:b.target.ox+Math.min(a.x,z.x),y:-Math.max(a.y,z.y),width:Math.abs(z.x-a.x),height:Math.abs(z.y-a.y),fill:THEME.selectFill,stroke:THEME.select,'stroke-width':pixelSize(),'stroke-dasharray':`${pixelSize()*5} ${pixelSize()*3}`,'pointer-events':'none'}));}
   if(placing&&placing.target&&placing.preview)renderEntity(overlay,placing.preview,placing.target.ox,{preview:true,pageIndex:indexFor(placing.target)});
   let shown=step;while(shown/pixelSize()<6)shown*=5;
@@ -1805,6 +1868,7 @@ function defaults() {
    row.onclick=()=>{selectedPageId=p.id;selection=null;pending=null;if(mode==='sheet')fit(false);render();};host.appendChild(row);
   });host.scrollTop=scroll;
   for(const [id,key] of [['productionStartDate','productionStartDate'],['productionEndDate','productionEndDate'],['modelField','model'],['drawnBy','drawnBy'],['checked','checked'],['scaleField','scale']])setInput(id,page()[key]||'');
+  snapIndex=null;$('osnapEnabled').checked=osnap;
   $('gridEnabled').checked=grid;$('snapEnabled').checked=snap;setInput('snapStep',step);setInput('gridStyle',gridStyle);
   setInput('pageTitle',page().title);setInput('drawingNumber',page().number);setInput('revision',page().revision);
   setInput('orientation',project.paper.orientation);setInput('width',project.paper.width);setInput('height',project.paper.height);setInput('gap',project.gap);setInput('margin',project.margin);
@@ -1831,13 +1895,15 @@ function defaults() {
   inspector();renderLibrary();
  }
  function render(){renderUI();renderCanvas();}
- function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;tool='select';render();}
- function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;tool=name;render();}
+ function cancel(){if(!pending&&!placing&&!moving&&!resizing&&!rotating&&!boxSelection)selection=null;pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;snapHint=null;tool='select';render();}
+ function setTool(name){pending=null;moving=null;pointer=null;placing=null;resizing=null;rotating=null;boxSelection=null;breaking=null;breakHover=null;poly=null;eraseDrag=null;eraseHover=null;snapHint=null;tool=name;render();}
  // Polyline tool. Click to add corners; click the last corner again (or double-click) or press
  // Enter to finish; click the first corner to close. Backspace removes the last corner, Shift
  // keeps a segment horizontal/vertical, Esc throws the unfinished polyline away.
  function polyPoint(target,world,shift){
-   let q=localPoint(target,world);
+   const s=snapLookup(target,{x:world.x-target.ox,y:world.y});
+   if(s){snapHint={...s,ox:target.ox};return {x:C.num(s.x),y:C.num(s.y)};}
+   snapHint=null;let q=localPoint(target,world);
    if(shift&&poly&&poly.points.length){const l=poly.points[poly.points.length-1];if(Math.abs(q.x-l.x)>=Math.abs(q.y-l.y))q={x:q.x,y:l.y};else q={x:l.x,y:q.y};}
    return q;
  }
@@ -1929,7 +1995,7 @@ function defaults() {
   const world=toWorld(evt);
   if(evt.button===1||tool==='pan'||spaceDown){const r=canvas.getBoundingClientRect();pointer={type:'pan',x:evt.clientX,y:evt.clientY,camera:{...camera},w:Math.max(1,r.width),h:Math.max(1,r.height)};canvas.dataset.panning='true';return;}
   if(pending) {
-   pending.end=localPoint(pending.target,world);pending.shift=evt.shiftKey;
+   pending.end=pickPoint(pending.target,world);pending.shift=evt.shiftKey;
    pointer={type:'draw',second:true,x:evt.clientX,y:evt.clientY};renderCanvas();return;
   }
   if(tool==='select'&&!placing&&!evt.shiftKey&&selection){
@@ -1941,7 +2007,7 @@ function defaults() {
   if(!target){selection=null;render();release(evt);return;}
 
   if(target.scope==='page')selectedPageId=target.id;
-  const point=localPoint(target,world);
+  const point=DRAW_TOOLS.includes(tool)?pickPoint(target,world):localPoint(target,world);
   if(placing){placeAt(target,world);release(evt);return;}
   if(tool==='break'){breakClick(world);release(evt);return;}
   if(tool==='polyline'){polyClick(target,world,evt);release(evt);return;}
@@ -1991,9 +2057,27 @@ function defaults() {
   if(boxSelection&&pointer&&pointer.type==='box'){boxSelection.end={x:world.x-boxSelection.target.ox,y:world.y};renderCanvas();return;}
   if(placing){const t=targetAt(world);placing.target=t;placing.preview=t?placementAt(t,world):null;renderCanvas();}
   if(moving&&pointer&&pointer.type==='move'){
-   moving.dx=snapValue(world.x-moving.start.x);moving.dy=snapValue(world.y-moving.start.y);renderCanvas();
+   // Object snap while moving: if one of the moving shapes' own snap points comes near another
+   // shape's, lock onto it exactly. Ignore the first few pixels so a plain click never moves.
+   let dx=world.x-moving.start.x,dy=world.y-moving.start.y,locked=false;
+   const dragged=Math.hypot(dx,dy)>=pixelSize()*4;
+   if(osnap&&dragged){
+     const idx=indexFor(moving.target),ex=new Set(moving.originals.map(e=>e.id));
+     if(!moving.own)moving.own=moving.originals.flatMap(e=>C.expandEntity(e,project,idx).flatMap(C.snapPoints)).slice(0,200);
+     let best=null;
+     for(const p of moving.own){const s=snapLookup(moving.target,{x:p.x+dx,y:p.y+dy},ex);if(s){const d=Math.hypot(s.x-p.x-dx,s.y-p.y-dy);if(!best||d<best.d)best={d,s,p};}}
+     if(best){dx=best.s.x-best.p.x;dy=best.s.y-best.p.y;snapHint={...best.s,ox:moving.target.ox};locked=true;}
+   }
+   if(!locked){snapHint=null;dx=dragged?snapValue(dx):0;dy=dragged?snapValue(dy):0;}
+   moving.dx=C.num(dx);moving.dy=C.num(dy);renderCanvas();
   }
-  if(pending){pending.end=localPoint(pending.target,world);pending.shift=evt.shiftKey;renderCanvas();}
+  if(pending){pending.end=pickPoint(pending.target,world);pending.shift=evt.shiftKey;renderCanvas();}
+  else if(DRAW_TOOLS.includes(tool)&&!poly&&!pointer){
+   // Before the first click: show what the point would lock onto.
+   const t=targetAt(world),before=snapHint&&snapHint.x+','+snapHint.y;
+   if(t)pickPoint(t,world);else snapHint=null;
+   if((snapHint&&snapHint.x+','+snapHint.y)!==before)renderCanvas();
+  }
   const t=pending?pending.target:targetAt(world);
   if(t){const q=localPoint(t,world,false);$('coordinates').textContent=(t.scope==='title'?'Template':('Page '+(project.pages.findIndex(p=>p.id===t.id)+1)))+`: X ${q.x.toFixed(2)}   Y ${q.y.toFixed(2)} mm`+(pending?' - click to finish':'');}
  });
@@ -2019,7 +2103,7 @@ function defaults() {
   } else if(p.type==='erase'){
    finishErase();
   } else if(p.type==='draw'&&pending){
-   pending.end=localPoint(pending.target,toWorld(evt));pending.shift=evt.shiftKey;
+   pending.end=pickPoint(pending.target,toWorld(evt));pending.shift=evt.shiftKey;
    if(p.second||Math.hypot(evt.clientX-p.x,evt.clientY-p.y)>4)finishShape();else renderCanvas();
   } else if(p.type==='pan')canvas.dataset.panning='false';
   else renderCanvas();
@@ -2035,6 +2119,7 @@ function defaults() {
  $('gridEnabled').onchange=()=>{grid=$('gridEnabled').checked;saveEditorState();};
  if($('showHiddenLayers'))$('showHiddenLayers').onchange=()=>{showHiddenLayers=$('showHiddenLayers').checked;saveEditorState();fit(false);render();};
  $('snapEnabled').onchange=()=>{snap=$('snapEnabled').checked;saveEditorState();};
+ $('osnapEnabled').onchange=()=>{osnap=$('osnapEnabled').checked;snapHint=null;saveEditorState();};
  $('snapStep').onchange=()=>{const n=Number($('snapStep').value);if(n>0&&n<=100)step=n;else $('snapStep').value=step;saveEditorState();};
  $('variable').onchange=()=>{const v=$('variable').value;if(!v)return;const input=$('newText');input.value=input.value==='Note'?v:input.value+v;$('variable').value='';};
  function deleteSelected(){if(!selectedEntities().length)return;change(()=>{const arr=listFor(selection),ids=selectedIds();for(let i=arr.length-1;i>=0;i--)if(ids.includes(arr[i].id))arr.splice(i,1);selection=null;});}
@@ -2073,7 +2158,7 @@ function defaults() {
      if(target.scope==='page')selectedPageId=target.id;setSelection(target,copies.map(e=>e.id));});
  }
  $('copyBtn').onclick=copySelected;$('pasteBtn').onclick=pasteClipboard;
- canvas.addEventListener('pointerleave',()=>{lastWorld=null;if(eraseHover&&!eraseDrag){eraseHover=null;renderCanvas();}});
+ canvas.addEventListener('pointerleave',()=>{lastWorld=null;if(snapHint&&!pointer&&!pending&&!poly){snapHint=null;renderCanvas();}if(eraseHover&&!eraseDrag){eraseHover=null;renderCanvas();}});
  $('deleteEntityBtn').onclick=deleteSelected;$('duplicateEntityBtn').onclick=duplicateSelected;$('deselectBtn').onclick=()=>{selection=null;render();};
  // Collapsible sidebar sections: a toggle button hides the section body, the section gets a
  // .collapsed class, and the state is remembered between visits under storageKey.
@@ -2102,6 +2187,7 @@ function defaults() {
   if(poly&&!typing&&evt.key==='Enter'){evt.preventDefault();finishPoly(false);return;}
   if(poly&&!typing&&evt.key==='Backspace'){evt.preventDefault();poly.points.pop();if(!poly.points.length)poly=null;render();return;}
   if(typing)return;
+  if(evt.key==='F3'){evt.preventDefault();osnap=!osnap;snapHint=null;saveEditorState();toast('Object snap '+(osnap?'on':'off')+' (F3)');return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='g'){evt.preventDefault();evt.shiftKey?ungroupSelected():groupSelected();return;}
   if((evt.ctrlKey||evt.metaKey)&&evt.key.toLowerCase()==='a'){evt.preventDefault();selectAll();return;}
   if(!evt.ctrlKey&&!evt.metaKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(evt.key)&&selectedEntities().length){
@@ -2207,9 +2293,9 @@ function defaults() {
  function selectionBounds(){return C.unionBounds(selectedEntities().map(e=>entityBounds(e)));}
  function mustKeepAspect(){return selectedEntities().some(C.requiresUniform);}
  function syncEditorState(){
-   const ed=project.editor||{};grid=ed.grid!==false;snap=ed.snap!==false;step=ed.step||1;gridStyle=ed.gridStyle||'lines';showHiddenLayers=!!ed.showHiddenLayers;
+   const ed=project.editor||{};grid=ed.grid!==false;snap=ed.snap!==false;osnap=ed.osnap!==false;step=ed.step||1;gridStyle=ed.gridStyle||'lines';showHiddenLayers=!!ed.showHiddenLayers;
  }
- function saveEditorState(){project.editor={grid,snap,step,gridStyle,showHiddenLayers};backup();renderUI();renderCanvas();}
+ function saveEditorState(){project.editor={grid,snap,osnap,step,gridStyle,showHiddenLayers};backup();renderUI();renderCanvas();}
  function displayedEntity(e){
    if(rotating&&rotating.preview){const q=rotating.preview.find(p=>p.id===e.id);if(q)return q;}
    if(resizing&&resizing.preview){const q=resizing.preview.find(p=>p.id===e.id);if(q)return q;}
@@ -2246,7 +2332,9 @@ function defaults() {
    pointer={type:'resize'};return true;
  }
  function updateResize(world) {
-   const r=resizing;if(!r)return;const q=localPoint(r.target,world,false);
+   const r=resizing;if(!r)return;
+   // Dragging a line end locks onto other shapes' snap points (not the line itself).
+   const q=r.key==='p1'||r.key==='p2'?pickPoint(r.target,world,new Set(r.originals.map(e=>e.id)),false):localPoint(r.target,world,false);
    if(r.key==='p1'||r.key==='p2'){
      const e=C.clone(r.originals[0]),n=r.key==='p1'?'1':'2';e['x'+n]=q.x;e['y'+n]=q.y;r.preview=[e];return;
    }

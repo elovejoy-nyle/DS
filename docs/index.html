@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=0.7.1">
+<link rel="stylesheet" href="styles.css?v=0.7.3">
 </head>
 <body>
 <header class="app-header">
@@ -158,6 +158,7 @@
    <label class="inline">Style<select id="gridStyle"><option value="lines">Lines</option><option value="dots">Dots</option></select></label>
    <label class="check"><input id="snapEnabled" type="checkbox" checked>Snap</label>
    <label class="inline">Step <input id="snapStep" type="number" min="0.1" max="100" step="0.1" value="1"> mm</label>
+   <label class="check" title="Lock onto ends, middles, centers and quadrants of shapes (F3)"><input id="osnapEnabled" type="checkbox" checked>Object snap</label>
    <span id="visibleGridStep" class="grid-note"></span><span id="entityCount" class="count">0 drawing objects</span>
   </div>
   <div id="textOptions" class="text-options" hidden>
@@ -636,9 +637,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=root.CadImport;
 
 </script>
 <!-- Bump ?v= here and on styles.css whenever these files change, so browsers never mix old and new copies. -->
-<script src="parts-library.js?v=0.7.1"></script>
-<script src="core.js?v=0.7.1"></script>
-<script src="app.js?v=0.7.1"></script>
-<script src="import-ui.js?v=0.7.1"></script>
+<script src="parts-library.js?v=0.7.3"></script>
+<script src="core.js?v=0.7.3"></script>
+<script src="app.js?v=0.7.3"></script>
+<script src="import-ui.js?v=0.7.3"></script>
 </body>
 </html>
