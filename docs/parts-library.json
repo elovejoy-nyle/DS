@@ -859,6 +859,109 @@
         }
       ],
       "builtin": true
+    },
+    {
+      "id": "part-xb5cyp",
+      "name": "6pin header",
+      "prefix": "H",
+      "abbreviation": "",
+      "description": "6pin header",
+      "geometry": [
+        {
+          "id": "e_ivhn8xlwmxz2d7t4",
+          "type": "rect",
+          "x1": -6,
+          "y1": 29.74816,
+          "x2": -3.11488,
+          "y2": 13.88
+        },
+        {
+          "id": "e_gyrydq41mxz2d7t4",
+          "type": "rect",
+          "x1": -5.679431,
+          "y1": 29.267307,
+          "x2": -3.435449,
+          "y2": 27.023324
+        },
+        {
+          "id": "e_5mqeq61gmxz2d7t4",
+          "type": "circle",
+          "x": -4.535228,
+          "y": 28.167527,
+          "r": 0.840858
+        },
+        {
+          "id": "e_g1fja9btmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 25.580764,
+          "r": 1.155827
+        },
+        {
+          "id": "e_3qdfts96mxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 25.580764,
+          "r": 0.801422
+        },
+        {
+          "id": "e_ryjpq6lcmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 23.016213,
+          "r": 1.155827
+        },
+        {
+          "id": "e_38tw0zxjmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 23.016213,
+          "r": 0.801422
+        },
+        {
+          "id": "e_el4oxbsfmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 20.451662,
+          "r": 1.155827
+        },
+        {
+          "id": "e_lclgm7oxmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 20.451662,
+          "r": 0.801422
+        },
+        {
+          "id": "e_drrr1ofhmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 17.887111,
+          "r": 1.155827
+        },
+        {
+          "id": "e_csaqrzbymxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 17.887111,
+          "r": 0.801422
+        },
+        {
+          "id": "e_h21ll8q6mxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 15.254887,
+          "r": 1.155827
+        },
+        {
+          "id": "e_8icmghnbmxz2d7t4",
+          "type": "circle",
+          "x": -4.55744,
+          "y": 15.254887,
+          "r": 0.801422
+        }
+      ],
+      "builtin": true
     }
   ]
 }
